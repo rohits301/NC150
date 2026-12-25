@@ -1,12 +1,28 @@
 # NeetCode 150
 
 This repository contains Java solutions to NeetCode 150 problems at [neetcode.io](https://neetcode.io/practice?tab=neetcode150). <br>
-I have included <em>brute, better and optimal</em> solution for all the problems. My aim is to cover all the problems in the NeetCode150 list with a clean and readable solution.
+I have included <em>brute, better and optimal</em> solution for all the problems.
 
 ## Problem index
 
-All 150 problems in [NeetCode 150](https://neetcode.io/practice/practice/neetcode150) order.
-
+1. [Arrays & Hashing](#1-arrays--hashing)
+2. [Two Pointers](#2-two-pointers)
+3. [Sliding Window](#3-sliding-window)
+4. [Binary Search](#4-binary-search)
+5. [Linked List](#5-linked-list)
+6. [Stack](#6-stack)
+7. [Trees](#7-trees)
+8. [Tries](#8-tries)
+9. [Backtracking](#9-backtracking)
+10. [Heap / Priority Queue](#10-heap--priority-queue)
+11. [Graphs](#11-graphs)
+12. [Advanced Graphs](#12-advanced-graphs)
+13. [1-D Dynamic Programming](#13-1-d-dynamic-programming)
+14. [2-D Dynamic Programming](#14-2-d-dynamic-programming)
+15. [Greedy](#15-greedy)
+16. [Intervals](#16-intervals)
+17. [Bit Manipulation](#17-bit-manipulation)
+18. [Math & Geometry](#18-math--geometry)
 
 ### 1. Arrays & Hashing
 
