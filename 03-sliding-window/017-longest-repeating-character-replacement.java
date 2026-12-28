@@ -79,12 +79,24 @@ class Solution {
      * 1. Instead of changing the window itself like in previous approach where we break from loop in case of invalid window, we can instead slide the window.
      * 2. Slide -> release the `left` character until the window is valid again.
      * 3. Condition for valid window -> `windowSize - maxFrequency <= k`. Where `windowSize = right - left + 1`.
-     * 4. Basically, count of non-repeating characters <= k for valid window, only then we can do `k` replacements.
+     * 4. Basically, count of replaceable characters <= k for valid window, only then we can do `k` replacements.
      * 5. Acquire characters from `right` and check if window is valid.
      * 6. If it valid, we can update the `maxLength`.
      * 7. If it not valid, we need to slide the window from the left until it becomes valid.
      * 8. Then, update the `maxLength`.
      * NOTE: freq[26] only works when we have only English letters (A-Z) or (a-z).
+     */
+    /*
+     * example - s="AABABBA", k=1.
+     * Interview explanation for having invalid windows in inner while loop - 
+     * maxFrequency is the highest count of any letter in any window so far.
+     * A window is valid if `length - maxFrequency <= k`. 
+     * Once I hit that limit, the window can only get longer if maxFrequency increases. 
+     * That means the letter I just added has a new highest count, so the new best length comes from a valid window.
+     * When I remove a letter from the left, the window may still be invalid, but I don't recompute maxFrequency. 
+     * The window is the same length as my best, so it can tie it at best but not beat it. 
+     * For example, AABA has length 4 and maxFrequency 3. 
+     * A later window, ABAB, also has length 4. Using 3 there is technically wrong, but it doesn't change the answer.
      */
     public int characterReplacement(String s, int k) {
         int maxLength = 0;
@@ -98,7 +110,7 @@ class Solution {
             freq[ch - 'A']++;
             maxFrequency = Math.max(maxFrequency, freq[ch - 'A']);
 
-            // count of non-repeating characters should be <= k for a valid window
+            // count of replaceable characters should be <= k for a valid window
             // when window is invalid, we start sliding the window
             while ((right - left + 1) - maxFrequency > k) {
                 freq[s.charAt(left) - 'A']--;
