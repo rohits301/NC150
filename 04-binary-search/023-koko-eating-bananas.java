@@ -52,6 +52,13 @@ class Solution {
      * - time > h: `mid` is too slow. Only faster speeds can work (lo = mid + 1).
      * - When lo > hi, there is nothing left to try. `ans` is the slowest speed that worked.
      *
+     * Why ceil(pile / mid) is written as (pile + mid - 1) / mid:
+     * - A leftover smaller than `mid` still takes a full hour, so we must round up.
+     * - Integer division rounds down. Adding mid - 1 first makes it round up.
+     * - e.g. k = 4, val = 9:  (9 + 4 - 1) / 4 = 12 / 4 = 3
+     *        k = 4, val = 11: (11 + 4 - 1) / 4 = 14 / 4 = 3
+     *        k = 4, val = 8:  (8 + 4 - 1) / 4 = 11 / 4 = 2 (exact, so no extra hour)
+     *
      * Dry run (h = 8):
      *   lo  hi  mid   hours for [3,6,7,11]    what next
      *    1  11   6    1 + 1 + 2 + 2 =  6      fast enough, ans = 6, hi = 5
