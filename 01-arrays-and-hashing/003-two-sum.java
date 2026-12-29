@@ -1,11 +1,8 @@
 class Solution {
     // BRUTE FORCE
-    // T: O(n^2), S: O(n)
+    // T: O(n^2), S: O(1)
     /*
-     * Approach:
-     * 1. Iterate through the array with two nested loops.
-     * 2. For each pair of numbers, check if their sum equals the target.
-     * 3. If a pair is found, return their indices.
+     * Try every pair (i, j) and return the one that adds up to target.
      */
     public int[] twoSum(int[] nums, int target) {
         int[] ans = new int[2];
@@ -24,15 +21,16 @@ class Solution {
 }
 
 class Solution {
-    // BETTER
-    // T: O(n), S: O(n) - two pass
+    // BETTER - two pass
+    // T: O(n), S: O(n)
     /*
+     * Example: nums = [2,7,11,15], target = 9  ->  [0,1]
+     *
      * Approach:
-     * 1. Create a HashMap to store the numbers and their indices.
-     * 2. Iterate through the array and store each number and their index in the map.
-     * 3. Iterate through the array again and for each number, check if the complement exists in the map and is not the same index as the current number.
-     * 4. If found, return the indices.
-     * Note: Since there is only one solution, we can return the result as soon as we find it.
+     * - For each number x, the partner we need is `target - x` (the complement).
+     * - `map` stores value -> index, so a partner is found in O(1).
+     * - Pass 1 fills the map. Pass 2 looks up each complement.
+     * - `map.get(complement) != i` stops us from using the same element twice.
      */
     public int[] twoSum(int[] nums, int target) {
         int[] ans = new int[2];
@@ -54,15 +52,20 @@ class Solution {
 }
 
 class Solution {
-    // OPTIMAL
-    // T: O(n), S: O(n) - one pass
+    // OPTIMAL - one pass
+    // T: O(n), S: O(n)
     /*
+     * Example: nums = [3,2,4], target = 6  ->  [1,2] (either order is accepted)
+     *
      * Approach:
-     * 1. Create a HashMap to store the numbers and their indices.
-     * 2. Iterate through the array and for each number, if the complement exists in the map and is not the same index as the current number.
-     * 3. If found, return the indices.
-     * 4. Else, store the number and the index in the map because it might be needed for future complements.
-     * 5. Directly checking for the complement in the map allows us to find the solution in one pass.
+     * - `map` stores value -> index of only the numbers already visited.
+     * - At index i, check if `target - nums[i]` was seen. If yes, that is the pair.
+     * - If not, store nums[i] so that a later number can find it.
+     * - We look up before we store, so an element never pairs with itself.
+     *
+     * Dry run: i=0, need 3, map {} -> store 3
+     *          i=1, need 4, map {3} -> store 2
+     *          i=2, need 2, found at index 1 -> done
      */
     public int[] twoSum(int[] nums, int target) {
         int[] ans = new int[2];

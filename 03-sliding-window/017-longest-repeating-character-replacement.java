@@ -2,19 +2,11 @@ class Solution {
     // refer NEETCODE
     // BRUTE FORCE
     // T: O(n^2)
-    // S: O(n) - will be O(26) as map would have max 26 unique keys
+    // S: O(26) = O(1), map holds at most 26 keys
     /*
-     * Approach:
-     * 1. Use map to count frequency of the characters.
-     * 2. For the current substring under consideration (`i to j`), if `windowLength - maxFrequency > k`
-     * then, the window is invalid because we cannot replace more than `k` characters, hence break. We break because, further strings will have the above equation as true only for these `i` and `j`, hence not considering further substrings saves time.
-     * 3. Keep updating the `maxLength`.
-     * 
-     * Intuition:
-     * 1. To maximize the length of the substring, we need to minimize the number of replacements.
-     * 2. The best strategy is to focus on the most frequent character in the current window.
-     * 3. If we can make enough replacements (i.e., `windowLength - maxFrequency <= k`), we can extend the window.
-     * 4. If not, we need to shrink the window from the left.
+     * - Try every substring starting at i and ending at j.
+     * - `map` counts letters in it, `maxFrequency` is the count of the most common one.
+     * - Letters to replace = length - maxFrequency. If that exceeds k, stop extending.
      */
     public int characterReplacement(String s, int k) {
         int maxLength = 0;
@@ -43,9 +35,7 @@ class Solution {
     // T: O(n^2)
     // S: O(26) = O(1)
     /*
-     * Approach:
-     * 1. Using frequency array[26] instead of map.
-     * 2. Rest all same.
+     * Same as above, with `freq[26]` instead of a map.
      */
     public int characterReplacement(String s, int k) {
         int maxLength = 0;
@@ -73,18 +63,20 @@ class Solution {
     // refer Neetcode's video
     // OPTIMAL
     // T: O(n)
-    // S: O(26)
+    // S: O(26) = O(1)
     /*
-     * Approach: 
-     * 1. Instead of changing the window itself like in previous approach where we break from loop in case of invalid window, we can instead slide the window.
-     * 2. Slide -> release the `left` character until the window is valid again.
-     * 3. Condition for valid window -> `windowSize - maxFrequency <= k`. Where `windowSize = right - left + 1`.
-     * 4. Basically, count of replaceable characters <= k for valid window, only then we can do `k` replacements.
-     * 5. Acquire characters from `right` and check if window is valid.
-     * 6. If it valid, we can update the `maxLength`.
-     * 7. If it not valid, we need to slide the window from the left until it becomes valid.
-     * 8. Then, update the `maxLength`.
-     * NOTE: freq[26] only works when we have only English letters (A-Z) or (a-z).
+     * Example: s = "AABABBA", k = 1  ->  4 ("AABA": replace the one B)
+     *
+     * Intuition:
+     * - Keep the most common letter in the window, replace the rest.
+     *
+     * Approach:
+     * - Keep a window [left, right].
+     * - `freq` stores the count of each letter inside the window.
+     * - `maxFrequency` stores the highest count seen, so length - maxFrequency = replacements needed.
+     * - Grow with `right`. If replacements > k, shrink from `left`.
+     * - `maxLength` stores the longest valid window.
+     * NOTE: freq[26] works because s has only uppercase English letters.
      */
     /*
      * example - s="AABABBA", k=1.
