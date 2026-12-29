@@ -67,8 +67,11 @@ class Solution {
     /*
      * Example: s = "AABABBA", k = 1  ->  4 ("AABA": replace the one B)
      *
+     * Intuition:
+     * - Keep the most common letter in the window, replace the rest.
+     *
      * Approach:
-     * - Keep a window [left, right]. Keep the most common letter, replace the rest.
+     * - Keep a window [left, right].
      * - `freq` stores the count of each letter inside the window.
      * - `maxFrequency` stores the highest count seen, so length - maxFrequency = replacements needed.
      * - Grow with `right`. If replacements > k, shrink from `left`.
