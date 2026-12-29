@@ -1,17 +1,9 @@
 class Solution {
-    /**
-     * BRUTE FORCE
-     * T: O(m*n); m = maximum possible eating speed, n = number of piles
-     * S: O(1)
-     * Approach:
-     * 1. We need to find the smallest `k` such that the total time to
-     * eat all bananas is no more than `h`. The time to eat a single pile of `p`
-     * bananas with speed `k` is calculated as `ceil(p / k)`.
-     *
-     * This method iterates through every possible speed, starting from `k = 1`.
-     * For each speed, it calculates the total time required to consume all piles.
-     * The first speed `k` that allows Koko to finish within the `h` hour limit
-     * is guaranteed to be the minimum possible speed, so it is returned immediately.
+    // BRUTE FORCE
+    // T: O(m*n); m = max pile, n = number of piles
+    // S: O(1)
+    /*
+     * Try speeds k = 1, 2, 3, ... and return the first one that finishes within h hours.
      */
     public int minEatingSpeed(int[] piles, int h) {
         // Start checking for the eating speed k from 1, the smallest possible speed.
@@ -44,24 +36,28 @@ class Solution {
 
 class Solution {
     // refer STRIVER
-    // T: O(nlog n); `n` for loop on arr and `log n` for binary search.
+    // T: O(n log m); m = max pile
     // S: O(1)
     /*
-     * 1. The reason for ceil -> (val + k - 1) / k
-     * in case of `val` not divisible by `k`
-     * 2. the addition of `k-1` to val makes the entire division round up to the next integer
-     * 3. e.g. k = 4, val = 9
-     * (9 + 4 - 1) / 4 = 12 / 4 = 3
-     * in case of larger number, val = 11
-     * (11 + 4 - 1) / 4 = 14 / 4 = 3
-     * so ceil is calculated correctly in both cases, when number is slightly big and
-     * when it is really big.
-     * 4. The min rate of eating bananas = 1, and the max rate is the largest pile of bananas.
-     * 5. If the `time taken to eat bananas is <= h`, then it is possible to eat, so we find our ans in this condition.
-     * 6. else, we have to increase the rate of eating.
-     * Also, we want the minimum rate of eating among all possible answers, so `hi = mid - 1` to shorten the search area.
-     * 7. The binary search is happening on the values of time/rate. 
-     * 8. Since the rate ranges from 1 to `max`, so it is a sorted set of values and we can execute binary search here.
+     * Example: piles = [3,6,7,11], h = 8  ->  4
+     *
+     * Approach (binary search on the eating speed, not on the array):
+     * - The slowest speed is 1 banana per hour. The fastest worth trying is the
+     *   largest pile (11): every pile then takes 1 hour, so going faster saves nothing.
+     *   `lo` and `hi` start at these two limits.
+     * - Try the middle speed `mid`. A pile takes ceil(pile / mid) hours, and
+     *   `time` is the total for all piles.
+     * - time <= h: `mid` is fast enough. Save it in `ans`, then check if a slower
+     *   speed also works (hi = mid - 1).
+     * - time > h: `mid` is too slow. Only faster speeds can work (lo = mid + 1).
+     * - When lo > hi, there is nothing left to try. `ans` is the slowest speed that worked.
+     *
+     * Dry run (h = 8):
+     *   lo  hi  mid   hours for [3,6,7,11]    what next
+     *    1  11   6    1 + 1 + 2 + 2 =  6      fast enough, ans = 6, hi = 5
+     *    1   5   3    1 + 2 + 3 + 4 = 10      too slow, lo = 4
+     *    4   5   4    1 + 2 + 2 + 3 =  8      fast enough, ans = 4, hi = 3
+     *   Now lo (4) > hi (3), so stop and return ans = 4.
      */
     public int minEatingSpeed(int[] piles, int h) {
         int max = -1;

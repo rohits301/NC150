@@ -1,7 +1,7 @@
 class Solution {
     // BRUTE FORCE
     // Linear Search
-    // T: O(n) 
+    // T: O(n)
     // S: O(1)
     public int search(int[] nums, int target) {
         int ans = -1;
@@ -22,15 +22,25 @@ class Solution {
     // T: O(log n)
     // S: O(1)
     /*
-     * 1. Since array is sorted, think Binary search.
-     * 2. Left sorted half -> [lo, mid] - Why include mid here? and not in the other half
-     * Because, we use <= to include mid in this check. This correctly handles
-     * cases with 1 or 2 elements, where `lo` can be equal to `mid`.
-     * 3. Right sorted half -> [mid + 1, hi]
-     * 4. If the target lies in left sorted half, go left and reduce `hi` to `mid-1`, indicating that our new search area is only upto `mid`.
-     * 5. else, increase `lo` to `mid + 1`, as the target is not in left sorted half.
-     * 6. Similarly, for right. If it is in the right sorted half, we set `lo = mid + 1`, as new search area is after `mid`.
-     * 7. Condition for finding the target is same as in binary search. `nums[mid] == target`.
+     * Example: nums = [4,5,6,7,0,1,2], target = 0  ->  4
+     *
+     * Approach:
+     * - A rotated array has only one break point, so at `mid` at least one half is sorted.
+     * - In the sorted half, its two end values tell us if `target` is inside it.
+     * - Inside -> search that half. Outside -> search the other one.
+     * - `lo` and `hi` are the ends of the part that can still contain target.
+     *
+     * Why is the left half [lo, mid], with `<=`?
+     * - mid = (lo + hi) / 2 rounds down, so with 2 elements left, lo == mid.
+     * - A one-element left half is sorted, and `<=` says so. With `<` it fails.
+     * - e.g. [3,1], target 1: lo = mid = 0. `<=` treats [3] as sorted, 1 is not in it,
+     *   so go right and find it. `<` would assume the right side is sorted and return -1.
+     *
+     * Dry run (target = 0):
+     *   lo  hi  mid  nums[mid]  sorted half       what next
+     *    0   6   3       7      left  [4,5,6,7]   0 is not inside it, lo = 4
+     *    4   6   5       1      left  [0,1]       0 is inside it, hi = 4
+     *    4   4   4       0      -                 found, return 4
      */
     public int search(int[] nums, int target) {
         int lo = 0, hi = nums.length - 1;
