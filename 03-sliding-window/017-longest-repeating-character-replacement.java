@@ -31,7 +31,7 @@ class Solution {
 }
 
 class Solution {
-    // BETTER Space Complexity
+    // BETTER - array instead of map (same complexity, faster in practice)
     // T: O(n^2)
     // S: O(26) = O(1)
     /*
