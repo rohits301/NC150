@@ -124,9 +124,9 @@ class Solution {
      *
      * Steps:
      * 1. Initialize curr = root, count = 0, res = arbitrary.
-     * 2. While curr != null and we haven’t visited k nodes:
+     * 2. While curr != null:
      *    a) If curr.left is null:
-     *         - “Visit” curr: increment count, set res = curr.val.
+     *         - “Visit” curr: increment count; if count == k, set res = curr.val.
      *         - Move to right: curr = curr.right.
      *    b) Else:
      *         - Find inorder predecessor (prev) in left subtree:
@@ -140,10 +140,12 @@ class Solution {
      *
      *         - Else (thread exists):
      *             • Remove the thread: prev.right = null
-     *             • “Visit” curr: increment count, res = curr.val
+     *             • “Visit” curr: increment count; if count == k, res = curr.val
      *             • Move to right: curr = curr.right
      *
-     * 3. Once count == k (or traversal ends), res holds the k-th smallest value.
+     * 3. When the traversal ends, res holds the k-th smallest value.
+     *    Do not stop early at count == k: that would leave threads behind and
+     *    the tree would stay modified.
      *
      * Time Complexity: O(n) amortized (each edge is traversed at most twice).
      * Space Complexity: O(1) extra nodes (threads reuse null pointers).
@@ -156,16 +158,14 @@ class Solution {
         TreeNode curr = root;
         int count = 0, res = 0;
 
-        // Traverse until we've visited k nodes in inorder
+        // Traverse the whole tree, so that every thread gets removed
         while (curr != null) {
-            if(count == k) {
-                break;
-            }
-            
             if (curr.left == null) {
                 // No left subtree: visit this node
                 count++;
-                res = curr.val;
+                if (count == k) {
+                    res = curr.val;
+                }
                 // Move to next right node
                 curr = curr.right;
             } else {
@@ -184,7 +184,9 @@ class Solution {
                     // Thread already exists: remove it, then visit curr
                     prev.right = null;
                     count++;
-                    res = curr.val;
+                    if (count == k) {
+                        res = curr.val;
+                    }
                     // Move to right subtree
                     curr = curr.right;
                 }

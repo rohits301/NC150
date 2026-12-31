@@ -26,7 +26,7 @@ class Solution {
         return ans;
     }
 
-    private void helper(int[] arr, int i, int target, List<List<Integer>> ans, List<Integer> list) {
+    private void dfs(int[] arr, int i, int target, List<List<Integer>> ans, List<Integer> list) {
         if (i == arr.length) {
             if (target == 0) {
                 ans.add(new ArrayList<>(list));
