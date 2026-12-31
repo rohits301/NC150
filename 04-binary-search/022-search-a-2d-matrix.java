@@ -33,6 +33,8 @@ class Solution {
 
     // refer STRIVER
     // OPTIMAL - O(log (m*n))
+    // T: O(log(m*n)); m = rows, n = columns
+    // S: O(1)
     /*
      * The matrix has special properties where each row is sorted and the first element of each row is greater than the last element of the previous row.
      * This means that matrix is sorted if you go from top left to bottom right, row by row. 

@@ -31,6 +31,8 @@
  * 10. remove() -> remove the key from map and link the node's previous to node's next.
  */
 class LRUCache {
+    // T: O(1) average for get and put
+    // S: O(capacity)
     private static class Node {
         int key;
         int value;

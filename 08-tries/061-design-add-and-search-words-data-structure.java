@@ -7,6 +7,9 @@
 * Space Complexity: O(N) for storing words in the Trie.
 */
 class WordDictionary {
+    // T: addWord O(L); search O(L) without '.', O(N) in the worst case with '.'
+    //    L = word length, N = number of trie nodes
+    // S: O(N) for the trie, O(L) recursion stack for search
 
     // private static - restricts direct access, enforces encapuslation
     // Eliminates unnecessary outer class references (store in case of non-static

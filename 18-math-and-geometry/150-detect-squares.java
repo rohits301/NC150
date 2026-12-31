@@ -114,6 +114,8 @@ class DetectSquares {
  * - Iteration on map avoids duplicate entries in list.
  */
 class DetectSquares {
+    // T: add O(1) average, count O(P) average; P = distinct points
+    // S: O(P)
     Map<Point, Integer> pointsCount;
 
     public static class Point {

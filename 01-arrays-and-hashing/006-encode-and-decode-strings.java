@@ -18,6 +18,8 @@
  */
 // From LintCode
 class Solution {
+    // T: O(L + n) for both encode and decode; L = total characters, n = number of strings
+    // S: O(L + n) for the encoded string or the decoded list
 
     public String encode(List<String> strs) {
         StringBuilder sb = new StringBuilder();

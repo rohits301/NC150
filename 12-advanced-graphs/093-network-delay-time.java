@@ -56,6 +56,8 @@ class Solution {
  * Striver Like code: using ArrayList for adjacency list and Pair class
  */
 class Solution {
+    // T: O(V + E log V); V = nodes, E = edges
+    // S: O(V + E)
     // single source shortest path - Dijikstra
     // PQ approach - O(E*logV)
     public static final int INF = Integer.MAX_VALUE;

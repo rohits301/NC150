@@ -7,6 +7,8 @@
 // if they exist in the set
 // set works as visited array for word strings
 class Solution {
+    // T: O(N * L^2 * 26); N = number of words, L = word length
+    // S: O(N * L)
     public class Pair {
         String first;
         int second;

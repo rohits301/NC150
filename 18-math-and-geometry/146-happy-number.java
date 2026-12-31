@@ -103,6 +103,8 @@ class Solution {
 // T: O(log n)
 // S: O(1)
 class Solution {
+    // T: O(log n)
+    // S: O(1)
     public boolean isHappy(int n) {
         int power = 1, length = 1;
         int slow = n, fast = sumOfSquares(n);

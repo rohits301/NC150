@@ -39,6 +39,8 @@ class KthLargest {
  * 4. If size > k, poll() from heap.
  */
 class KthLargest {
+    // T: O(n log k) to build, O(log k) per add
+    // S: O(k)
     PriorityQueue<Integer> minHeap;
     int k;
 

@@ -18,6 +18,8 @@
  *
  */
 class Twitter {
+    // T: postTweet, follow, unfollow O(1) average; getNewsFeed O(F log F); F = followees
+    // S: O(users + tweets + follow links) overall, O(F) extra for getNewsFeed
     // Tweet object has time and tweetId
     private class Tweet {
         private int time;
