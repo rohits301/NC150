@@ -1,7 +1,7 @@
 class Solution {
     // BRUTE/BETTER/OPTIMAL
     // T: O(nlogn); nlogn + n
-    // S: O(1);
+    // S: O(1) besides the sort; Java's sort for objects can use O(n)
     /**
      * 1. Sort the intervals on end time because by keeping earlier ending interval first,
      * we can maximize the number of intervals we can accomodate without overlapping.
@@ -43,7 +43,7 @@ class Solution {
     // BRUTE/BETTER/OPTIMAL
     // GREEDY
     // T: O(nlogn + n); sorting + iteration
-    // S: O(1);
+    // S: O(1) besides the sort; Java's sort for objects can use O(n)
     // similar to GFG - [N meetings in one room]
     // ans is just the inverse of the above problem
     public int eraseOverlapIntervals(int[][] intervals) {

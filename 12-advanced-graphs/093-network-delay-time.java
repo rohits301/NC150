@@ -3,7 +3,9 @@ class Solution {
     // Djikstra Algorithm
     // shortest path from a source to all nodes in a positive weight graph
     // maximum number of Edges = V^2.
-    // T: O(ElogV)
+    // T: O(E log V)
+    //    holds with a stale-entry check (skip if the popped time > minTimes[node]);
+    //    without it, as here, the worst case is higher
     // S: O(V+E)
     public static final int INF = Integer.MAX_VALUE;
 
@@ -57,6 +59,8 @@ class Solution {
  */
 class Solution {
     // T: O(V + E log V); V = nodes, E = edges
+    //    holds with a stale-entry check (skip if the popped time > minTimes[node]);
+    //    without it, as here, the worst case is higher
     // S: O(V + E)
     // single source shortest path - Dijikstra
     public static final int INF = Integer.MAX_VALUE;

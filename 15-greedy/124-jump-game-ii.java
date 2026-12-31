@@ -1,7 +1,7 @@
 class Solution {
     // refer NEETCODE for code
     // BRUTE FORCE - RECURSION (TLE)
-    // T: O(n*n); Exponentail, every index can have max. n jumps possible
+    // T: O(2^n); exponential, each path is a subset of the indices
     // S: O(n); stack space
     /**
      * 1. Building on jump game - I recursion.

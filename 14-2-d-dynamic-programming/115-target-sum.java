@@ -50,8 +50,8 @@ class Solution {
 
 class Solution {
     // refer NEETCODE - code
-    // T: O(n*target); precise TC: O(n*(2*target+1))
-    // S: O(n*target) + O(n); 
+    // T: O(n*sum); sum = total of nums, dp has 2*sum+1 columns
+    // S: O(n*sum) + O(n);
     /**
      * 1. Cannot map directly because target can be -ve as well.
      * 2. But, we have a range defined for target [-1000, 1000]. Hence, we can create an array to memoize.
@@ -174,8 +174,8 @@ class Solution {
 class Solution {
     // refer STRIVER DP 17,18,21
     // BETTER - MEMOIZATION
-    // T: O(n*target);
-    // S: O(n*target) + O(n);
+    // T: O(n*k); k = (sum + target) / 2
+    // S: O(n*k) + O(n);
     /**
      * 1. Standard memoization.
      * 2. Initialize with -1 as ways cannot be negative.
@@ -285,8 +285,8 @@ class Solution {
 class Solution {
     // refer STRIVER DP 17,18,21
     // TABULATION - SPACE OPTIMIZATION
-    // T: O(n*target);
-    // S: O(target);
+    // T: O(n*k); k = (sum + target) / 2
+    // S: O(k);
     /**
      * 1. Standard conversion
      */

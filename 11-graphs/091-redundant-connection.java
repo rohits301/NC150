@@ -1,7 +1,8 @@
 class Solution {
     // refer NEETCODE for code and explanation
     // refer STRIVER DSU also for explanation
-    // T: O(V+ E*(alpha V))
+    // T: O(E log V); rank starts as i here, so the O(alpha) bound does not apply
+    //    (start every rank at 1 to get O(E * alpha V))
     // S: O(V)
     /**
      * 1. If a graph has n nodes, then it will have exactly n-1 edges to  be a tree.

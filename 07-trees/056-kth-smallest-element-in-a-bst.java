@@ -15,7 +15,7 @@
  */
 class Solution {
     // Brute Force (Naive)
-    // T: O(height), S: O(n) - space of storing n elements in list
+    // T: O(n), S: O(n) - the full inorder traversal stores all n values
     /*
      * 1. Inorder of BST is sorted. 
      * 2. Hence, the kth element in sorted order is our answer.
@@ -43,7 +43,7 @@ class Solution {
     // count and ans are taken as static variables
     // as Java only support pass by value
     // making static variables, to make the state available to the class.
-    // T: O(height), S: O(height) - auxillary space
+    // T: O(n), the traversal continues after the k-th node is found; S: O(height)
     int count = 0;
     int ans = 0;
 

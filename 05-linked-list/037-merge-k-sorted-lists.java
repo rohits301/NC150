@@ -81,7 +81,7 @@ class Solution {
 
 class Solution {
     // BETTER
-    // T: O(n*k*logk), S: O(n*k) - recursive stack
+    // T: O(n*k*logk), S: O(log k) - recursion depth; the merge itself is iterative
     public ListNode mergeKLists(ListNode[] lists) {
         if (lists == null || lists.length == 0) {
             return null;

@@ -1,7 +1,7 @@
 class Solution {
     // BRTUE/BETTER
     // refer NEETCODE
-    // T: O(m * nlogn), n = strs.length, m = avg. length of strs[i] 
+    // T: O(n * m log m), n = strs.length, m = avg. length of strs[i]
     // S : O(m * n)
     /**
      * Approach 1: Sorting

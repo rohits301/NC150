@@ -1,7 +1,8 @@
 class Solution {
     // BRUTE FORCE
     // refer LEETCODE Editorial and NEETCODE for code and expln.
-    // T: O((m-n)*(nlogn); n*logn + (m-n+1)*(nlogn) = nlogn + (m-n)*(nlogn) = (m-n)*(nlogn)
+    // T: O((m - n + 1) * n log n); n = s1.length, m = s2.length
+    //    one sort of length n for every window of s2
     // sorting s1 and sorting (m-n+1) substrings of size = n
     // S: O(n + x); temp array of size=n, x = extra space used by internal sort algorithm (Quick Sort in java).
 

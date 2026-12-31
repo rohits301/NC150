@@ -80,7 +80,7 @@ class Solution {
     // refer STRIVER
     // OPTIMAL - NO EXTRA SPACE
     // T: O(n! * n); n! permutations * looping till n every time
-    // S: O(1); no extra ds
+    // S: O(n); recursion stack (no extra ds besides the answer)
     /*
      * To generate permutations, we require, that all elements of array should get a chance to be at every index. 
      * So, for an array - nums = [1,2,3]

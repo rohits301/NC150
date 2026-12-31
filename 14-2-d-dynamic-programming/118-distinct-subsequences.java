@@ -1,7 +1,7 @@
 class Solution {
     // refer STRIVER DP 32.
     // BRUTE FORCE - RECURSION (TLE)
-    // T: O(2^n); exponential, 2^(min(n,m));
+    // T: O(2^n); exponential, n = s.length
     // S: O(n+m); auxiliary stack space
     /**
      * 1. The brute force approach to achieve is we can compare characters of `t` with that of `s` but we have to do it in different ways. E.g. s = "babgbag", t = "bag".

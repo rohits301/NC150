@@ -1,7 +1,8 @@
 class Solution {
     // refer STRIVER
     // BRUTE FORCE
-    // T: O(4^n); each level has 4 options, and n such levels. Worst case - n^n if we consider no pruning. Pruning is there because of the three conditions to be met.
+    // T: O(n! * n^2); up to n! placements, n rows tried at each step, isSafe takes O(n)
+    //    plus O(n^2) to copy each solution
     // S: O(n*n);O(n) - recursion stack + O(n*n) - board space + O(n*n) - make copy of string to list
     /*
      * APRROACH - 
@@ -80,7 +81,8 @@ class Solution {
 class Solution {
     // refer STRIVER
     // OPTIMAL - REDUCED THE CHECKS FOR left row, upper and lower diagonal from loops to simple array check by hashing.
-    // T: O(4^n); each level has 4 options, and n such levels. Worst case - n^n if we consider no pruning. Pruning is there because of the three conditions to be met.
+    // T: O(n! * n); up to n! placements, n rows tried at each step, the safety check is O(1)
+    //    plus O(n^2) to copy each solution
     // S: O(n*n); O(n) - recursion stack + O(n*n) - board space + O(n*n) - make copy of string to list
 
     /*

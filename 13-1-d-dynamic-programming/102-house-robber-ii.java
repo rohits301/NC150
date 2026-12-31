@@ -3,7 +3,7 @@ class Solution {
     // RECURSION - BRUTE FORCE
     // building upon solution for house robber 1
     // only change is for circular array, two types of start and end
-    // T: O(n^2); time taken by robHelper function
+    // T: O(2^n); exponential, robHelper has no memo
     // S: O(n); space taken
 
     public int rob(int[] nums) {

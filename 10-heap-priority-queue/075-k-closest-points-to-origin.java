@@ -2,7 +2,7 @@ class Solution {
     // refer NEETCODE
     // BRUTE FORCE
     // T: O(nlogn); sorting
-    // S: O(1); excluding answer array
+    // S: O(1) besides the sort; Java's sort for objects can use O(n)
     /*
      * 1. Sort the array based on Euclidean Distance.
      * 2. we don't actually need square root (sqrt). Because, if `v1 < v2`, then `sqrt(v1) < sqrt(v2)`.

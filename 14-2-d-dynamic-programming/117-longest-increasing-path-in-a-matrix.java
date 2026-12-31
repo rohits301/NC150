@@ -1,7 +1,7 @@
 class Solution {
     // refer NEETCODE
     // BRUTE FORCE - RECURSION (TLE)
-    // T: O(4^(m+n)); 
+    // T: O(m*n * 3^(m*n)); exponential upper bound, a path can cover every cell
     // S: O(m*n); visited array and the stack space
     /**
      * 1. To find the longest increasing path, we need to explore all paths, hence, recursion.
