@@ -1,32 +1,63 @@
-// refer NEETCODE
-// BRUTE / BETTER
-// T: add() -> O(1), count() -> O(n)
-// S: O(n); for map and points list.
 /*
- * Idea:
- * 1. Maintain both a `pointsList` and a `pointsCount` map.
- * 2. pointsList -> stores all points (including duplicates).
- * 3. pointsCount -> hashmap with key = Point, value = frequency.
- * 
- * add():
- * - Insert the point into both list and map, update its frequency.
- * 
- * count(point):
- * - To form a square with (px, py), we need diagonal point (x, y).
- * - For (px, py) and (x, y) to form diagonal:
- *      a) |px - x| == |py - y|  (equal sides)
- *      b) x != px && y != py   (not same row/col)
- * - The other 2 points must be (x, py) and (px, y).
- * - Total # of such squares = freq(x, y) * freq(x, py) * freq(px, y).
- * - Iterate over pointsList to find valid diagonals.
- * 
- * Note:
- * - Duplicates handled by storing frequency in map.
- * - Custom Point object used since list keys must be immutable.
- * - We multiply the three frequencies because each occurrence of the diagonal point can form a square with every occurrence of the two adjacent points. This is essentially the Cartesian product of the three sets of points, so the total number of distinct squares is f1 × f2 × f3.
- * - Also, we don't multiply by freq(px, py) because the query point is fixed and not chosen from the data structure.
+ * Detect Squares: add(point) stores a point (duplicates count separately). count(point)
+ * returns the number of ways to pick 3 stored points that make, with the query point, an
+ * axis-aligned square with positive area.
+ * Example: add [3,10], [11,2], [3,2];  count([11,10]) -> 1;  count([14,8]) -> 0;
+ *          add [11,2];                 count([11,10]) -> 2
+ *
+ * Shared idea: let (px, py) be the query point and (x, y) a stored point.
+ *
+ *     (x, py) +-----------+ (px, py)   <- query
+ *             |           |
+ *             |           |
+ *      (x, y) +-----------+ (px, y)
+ *     diagonal
+ *
+ *   - For (px, py) and (x, y) to form a diagonal:
+ *       a) |px - x| == |py - y|  (equal sides)
+ *       b) x != px && y != py    (not same row/col)
+ *   - The other 2 points must be (x, py) and (px, y).
+ *   - Total # of such squares = freq(x, y) * freq(x, py) * freq(px, y).
+ *     We multiply the three frequencies because each occurrence of the diagonal point can form
+ *     a square with every occurrence of the two adjacent points (Cartesian product of the three
+ *     sets of points).
+ *   - We don't multiply by freq(px, py) because the query point is fixed and not chosen from
+ *     the data structure.
+ *
+ * Shared names: `pointsCount` = map (point -> how many times it was added).
+ * Duplicates are handled by storing this frequency.
+ * Point is a custom class with equals() and hashCode(), so it can be a map key. A key must not
+ * change while it is in the map. (An int[] would be compared by reference.)
  */
+// refer NEETCODE
 class DetectSquares {
+    /*
+     * BETTER - keep a list of points and a frequency map
+     * Intuition: every square has exactly one corner diagonal to the query, so try every stored
+     *   point as that corner and look up the other two.
+     * Approach:
+     *   1. Maintain both a `pointsList` and a `pointsCount` map.
+     *   2. pointsList -> stores all points (including duplicates).
+     *   3. pointsCount -> hashmap with key = Point, value = frequency.
+     *   add(point): insert the point into both list and map, update its frequency.
+     *   count(point): iterate over pointsList to find valid diagonals. freq(x, y) is covered
+     *     because a point added k times is visited k times.
+     * Dry run: add [3,10], [11,2], [3,2]
+     *   pointsList  = [(3,10), (11,2), (3,2)]
+     *   pointsCount = {(3,10):1, (11,2):1, (3,2):1}
+     *   count([11,10]):
+     *     (3,10): |dx|=8, |dy|=0   -> not a diagonal
+     *     (11,2): |dx|=0, |dy|=8   -> not a diagonal
+     *     (3,2):  |dx|=8, |dy|=8   -> diagonal: freq(11,2)=1 * freq(3,10)=1 -> res = 1
+     *     return 1
+     *   count([14,8]):
+     *     (3,10): 11 and 2, (11,2): 3 and 6, (3,2): 11 and 6 -> no diagonal, return 0
+     *   add [11,2]: pointsList = [(3,10), (11,2), (3,2), (11,2)], (11,2):2
+     *   count([11,10]): only (3,2) is a diagonal: freq(11,2)=2 * freq(3,10)=1 -> return 2
+     * TC: add() O(1) amortized on average, count() O(N) on average; N = number of add() calls,
+     *     each step does two map lookups
+     * SC: O(N), the list holds every added point and the map every distinct point
+     */
     Map<Point, Integer> pointsCount;
     List<Point> pointsList;
 
@@ -92,28 +123,31 @@ class DetectSquares {
 }
 
 // refer NEETCODE
-// OPTIMAL
-// T: add() -> O(1) average, count() -> O(P) average; P = distinct points
-// S: O(P); only map is used.
-/*
- * Improvement:
- * - We don’t need pointsList, since pointsCount already tracks frequencies.
- * - Iterate over pointsCount instead of pointsList.
- * 
- * add():
- * - Insert point into map and update frequency.
- * 
- * count(point):
- * - Same diagonal logic as brute.
- * - But now we explicitly multiply by freq(x, y) from map (since list is gone).
- * - For each valid diagonal (x, y):
- *      res += freq(x, y) * freq(x, py) * freq(px, y)
- * 
- * Benefit:
- * - Saves space (no list).
- * - Iteration on map avoids duplicate entries in list.
- */
 class DetectSquares {
+    /*
+     * OPTIMAL - frequency map only
+     * Intuition: we don't need pointsList, since pointsCount already tracks frequencies.
+     * Approach:
+     *   add(point): insert the point into the map and update its frequency.
+     *   count(point): same diagonal logic as above, but iterate over the keys of pointsCount
+     *     and multiply by freq(x, y) from the map (since the list is gone):
+     *       res += freq(x, y) * freq(x, py) * freq(px, y)
+     * Benefit:
+     *   - Saves space (no list).
+     *   - Iterating over the map visits a repeated point only once.
+     * Dry run: add [3,10], [11,2], [3,2], [11,2], [3,2]
+     *   pointsCount = {(3,10):1, (11,2):2, (3,2):2}
+     *   count([11,10]):   (the order of the keys does not matter)
+     *     (3,10): |dx|=8, |dy|=0 -> skip
+     *     (11,2): |dx|=0, |dy|=8 -> skip
+     *     (3,2):  |dx|=8, |dy|=8 -> countPt = 2
+     *             count1 = freq(3,10) = 1      (x, py)
+     *             count2 = freq(11,2) = 2      (px, y)
+     *             res += 2 * (1 * 2) = 4
+     *     return 4
+     * TC: add() O(1) on average, count() O(P) on average; P = number of distinct points
+     * SC: O(P), only the map is used
+     */
     Map<Point, Integer> pointsCount;
 
     public static class Point {
