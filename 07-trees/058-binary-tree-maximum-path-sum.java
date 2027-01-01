@@ -13,37 +13,55 @@
  *     }
  * }
  */
+/*
+ * Binary Tree Maximum Path Sum: return the largest sum of values on any path. A path uses each node
+ * at most once, has at least one node, and does not need to pass through the root.
+ * Example: root = [-10,9,20,null,null,15,7] -> 42   (path 15 - 20 - 7)
+ * n = number of nodes, h = height of the tree (log n if balanced, n if skewed).
+ */
+// refer NEETCODE and STRIVER and Gemini
 class Solution {
-    // refer NEETCODE and STRIVER and Gemini
-    // TC: O(n), SC: O(h)
     /*
-     * Approach: 
-     * Core Idea: At each node, we calculate two values based on its children:
-     * 1. Max Path Sum THROUGH the current node:
-     * - This path might "turn" at the current node, potentially using both left and right children.
-     * - Calculated as: `node.val + max(0, left_child_sum) + max(0, right_child_sum)`.
-     * - This value updates a global maximum (`res[0]`) because this path cannot be extended upwards.
-     * 2. Max Path Sum EXTENDABLE upwards from the current node:
-     * - This path includes the current node and the better single path extending downwards
-     * into EITHER the left OR the right child.
-     * - Calculated as: `node.val + max(0, max(left_child_sum, right_child_sum))`.
-     * - This value is RETURNED by the `dfs` function to the node's parent, as it represents
-     * a path the parent could potentially connect to and extend further. (Analogous to
-     * returning height in the diameter of a binary tree problem).
-     *
-     * Handling Negative Path Sums (`max(0, child_sum)`):
-     * - The `max(0, ...)` logic (implemented by resetting negative `leftSum`/`rightSum` to 0)
-     * is crucial. It represents the choice to *not* include a path segment from a child
-     * if that segment's sum is negative (as including it would decrease the overall path sum).
-     * - Effectively, we are saying "if the best path down this branch is negative, don't take it;
-     * the contribution from this branch is 0."
-     *
-     * `dfs` Function Role:
-     * - Performs the post-order traversal.
-     * - Takes `res` (a single-element array to simulate pass-by-reference for the global max) as input.
-     * - Updates `res[0]` with the maximum path sum found *anywhere* so far.
-     * - Returns the maximum *extendable* path sum starting downwards from the current `root`along only ONE path (left or right).
-     * - Base Case: A null node contributes 0 to any path sum.
+     * OPTIMAL - one post-order DFS
+     * Intuition: at each node we calculate two values from its children: the best path that turns at
+     *   this node, and the best path that the parent can still extend.
+     * Approach:
+     *   1. Max path sum THROUGH the current node:
+     *      - This path might "turn" at the current node, using both the left and right children.
+     *      - `node.val + max(0, left_child_sum) + max(0, right_child_sum)`.
+     *      - It updates a global maximum (`res[0]`), because this path cannot be extended upwards.
+     *   2. Max path sum EXTENDABLE upwards from the current node:
+     *      - The current node plus the better single path going down into EITHER the left OR the
+     *        right child.
+     *      - `node.val + max(0, max(left_child_sum, right_child_sum))`.
+     *      - `dfs` RETURNS this to the parent, as it is a path the parent can connect to and extend
+     *        (like returning the height in the diameter problem).
+     *   Handling negative path sums (`max(0, child_sum)`):
+     *      - Done by resetting a negative `leftSum`/`rightSum` to 0. It means we do not include a
+     *        branch whose best path is negative; its contribution is 0.
+     *   Role of `dfs`:
+     *      - Performs the post-order traversal.
+     *      - `res` is a one-element array, to simulate pass-by-reference for the global maximum.
+     *        It starts at Integer.MIN_VALUE, so a tree of only negative values works too.
+     *      - A null node contributes 0.
+     * Dry run: root = [-10,9,20,null,null,15,7,null,null,-4]
+     *         -10
+     *         /  \
+     *        9    20
+     *            /  \
+     *           15   7
+     *               /
+     *             -4
+     *   node | leftSum      | rightSum | through = val+l+r | res[0] | returns val+max(l,r)
+     *     9  | 0            | 0        |   9               |    9   |   9
+     *    15  | 0            | 0        |  15               |   15   |  15
+     *    -4  | 0            | 0        |  -4               |   15   |  -4
+     *     7  | -4, reset: 0 | 0        |   7               |   15   |   7
+     *    20  | 15           | 7        |  42               |   42   |  35
+     *   -10  | 9            | 35       |  34               |   42   |  25
+     *   answer = 42
+     * TC: O(n), every node is visited once
+     * SC: O(h), recursion stack; O(n) in the worst case
      */
     public int maxPathSum(TreeNode root) {
         // Use an array to pass the max value by reference through recursion
