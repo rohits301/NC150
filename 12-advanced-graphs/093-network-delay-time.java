@@ -1,12 +1,46 @@
+/*
+ * Network Delay Time: times[i] = [u, v, w] is a directed edge u -> v that takes w time. A signal
+ * starts at node k. Return the time until all n nodes (1..n) have it, or -1 if some node never does.
+ * Example: times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2 -> 2
+ * V = number of nodes (n), E = number of edges (times.length), at most V*(V-1).
+ * `adj` = adjacency list (node -> its outgoing edges).
+ * `minTimes[i]` = shortest time found so far from k to node i (INF = not reached).
+ * `pq` = min-heap of (time, node), smallest time first.
+ * The answer is the largest value in minTimes[1..n].
+ */
 class Solution {
     // refer NEETCODE explanation, Gemini for code
-    // Djikstra Algorithm
-    // shortest path from a source to all nodes in a positive weight graph
-    // maximum number of Edges = V^2.
-    // T: O(E log V)
-    //    holds with a stale-entry check (skip if the popped time > minTimes[node]);
-    //    without it, as here, the worst case is higher
-    // S: O(V+E)
+    /*
+     * OPTIMAL - Dijkstra with a map as the adjacency list
+     * Intuition: Dijkstra's algorithm finds the shortest path from a source to all nodes in a
+     *   graph with no negative weights. The signal reaches a node along its shortest path.
+     * Approach:
+     *   1. Build `adj` from `times`.
+     *   2. Push (0, k). Pop the entry with the smallest time.
+     *   3. For each neighbour, if going through `node` is shorter, update it and push it.
+     *   4. Any node still at INF -> -1. Else return the largest time.
+     * Dry run: times = [[1,2,4],[1,3,1],[3,2,2],[2,4,1]], n = 4, k = 1
+     *
+     *        (1) --4--> (2) --1--> (4)
+     *         |          ^
+     *         1          2
+     *         v          |
+     *        (3) --------+
+     *
+     *   adj: 1 -> [(2,4), (3,1)], 3 -> [(2,2)], 2 -> [(4,1)]      entries below are (node, weight)
+     *   start              minTimes[1..4] = [0, INF, INF, INF]   pq = {(0,1)}
+     *   pop (0,1): 2, 3    minTimes       = [0, 4, 1, INF]       pq = {(1,3), (4,2)}
+     *   pop (1,3): 1+2 < 4 minTimes       = [0, 3, 1, INF]       pq = {(3,2), (4,2)}
+     *   pop (3,2): 3+1     minTimes       = [0, 3, 1, 4]         pq = {(4,2), (4,4)}
+     *   pop (4,2): old entry for node 2, 3+1 is not < 4, nothing changes
+     *   pop (4,4): no outgoing edges
+     *   all reached, largest = 4
+     * TC: as written, O(V + E log V + V*E) in the worst case. With a stale-entry check (skip if the popped
+     *     time > minTimes[node]) it is O(V + E log V). Without it, as here, an old entry makes us
+     *     check that node's edges again (nothing changes), at most once per incoming edge.
+     *     There are at most E + 1 heap pushes and pops, each O(log E) = O(log V).
+     * SC: O(V + E), `adj` and `pq` hold up to E entries, `minTimes` holds V + 1
+     */
     public static final int INF = Integer.MAX_VALUE;
 
     public int networkDelayTime(int[][] times, int n, int k) {
@@ -54,15 +88,28 @@ class Solution {
     }
 }
 
-/**
- * Striver Like code: using ArrayList for adjacency list and Pair class
- */
 class Solution {
-    // T: O(V + E log V); V = nodes, E = edges
-    //    holds with a stale-entry check (skip if the popped time > minTimes[node]);
-    //    without it, as here, the worst case is higher
-    // S: O(V + E)
-    // single source shortest path - Dijikstra
+    /*
+     * OPTIMAL - Dijkstra with a list of lists and a Pair class (Striver-like code)
+     * Intuition: same single source shortest path as above. Nodes are 1..n, so an ArrayList
+     *   indexed by node can replace the map.
+     * Approach:
+     *   1. Construct the graph: adj.get(u) holds Pair(wt, v). Index 0 is not used.
+     *   2. Run Dijkstra from source node k. `distance` is the time stored in the popped entry.
+     *   3. Take the largest time over nodes 1..n, or -1 if one is still INF.
+     * Dry run: times = [[1,2,4],[1,3,1],[3,2,2],[2,4,1]], n = 4, k = 1
+     *   adj: 0 -> [], 1 -> [(4,2), (1,3)], 2 -> [(1,4)], 3 -> [(2,2)], 4 -> []   entries (wt, node)
+     *   start                minTimes[1..4] = [0, INF, INF, INF]   pq = {(0,1)}
+     *   pop (0,1): 0+4, 0+1  minTimes       = [0, 4, 1, INF]       pq = {(1,3), (4,2)}
+     *   pop (1,3): 1+2 < 4   minTimes       = [0, 3, 1, INF]       pq = {(3,2), (4,2)}
+     *   pop (3,2): 3+1       minTimes       = [0, 3, 1, 4]         pq = {(4,2), (4,4)}
+     *   pop (4,2): old entry for node 2, 4+1 is not < 4, nothing changes
+     *   pop (4,4): no outgoing edges
+     *   all reached, max = 4
+     * TC: as written, O(V + E log V + V*E) in the worst case, for the same reason as above: there is no
+     *     stale-entry check. With it, O(V + E log V).
+     * SC: O(V + E), the adjacency list, `minTimes` and `pq`
+     */
     public static final int INF = Integer.MAX_VALUE;
 
     public int networkDelayTime(int[][] times, int n, int k) {
