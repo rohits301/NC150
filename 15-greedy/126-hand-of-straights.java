@@ -1,34 +1,49 @@
+/*
+ * Hand of Straights: can the cards in hand[] be split into groups of `groupSize` consecutive
+ * values? e.g. groupSize 3: {1,2,3}.
+ * Example: hand = [1,2,3,6,2,3,4,7,8], groupSize = 3 -> true: {1,2,3}, {2,3,4}, {6,7,8}
+ * n = hand.length, k = groupSize, m = number of distinct card values.
+ * If n is not divisible by k, groups cannot be made, so both solutions return false at once.
+ * The map is (card -> how many copies are left), which handles duplicates.
+ */
+// refer LeetCode Editorial
 class Solution {
-    // refer LeetCode Editorial
-    // Greedy with TreeMap
-    // T: O(nlogn); n = hand.length, k = groupSize, m = number of distinct values in map
-    // nlogm for TreeMap creation and 
-    // firstKey() -> invoked n/k times, so O(logm)
-    // containsKey, get, remove, put - invoked once for each value in map
-    // hence, O(nlogm)
-    // in worst case, m=n.
-    // S: O(n);
-    /**
-     * 1. Problem: check if it is possible to form groups of consecutive sequences with the given numbers in hand[].
-     * The sequence would be of length = groupSize.
-     * 2. if the hand.length is not divisible by groupSize, cannot make groups. Return false.
-     * 3. Approach - 
-     * a) We need to have a sorted order of elements in order to form sequences because the sequence is consecutive.
-     * Since there can be duplicates we need to track them.
-     * b) Hence, a hashmap for maintaing count of cards.
-     * And a sorted order, so we use a TreeMap to solve  both purpose.
-     * 4. Prepare the sorted frequency map. key - hand[i], value = frequency
-     * 5. Iterate until the map is empty, and for each card, check whether a group of size = groupSize can be formed.
-     * 6. So, we check, if elements are consecutive.
-     * If not, return false as not possible.
-     * 7. `nextCard = currentCard + i`, since `i` starts from 0, so we check whether the currentCard, currentCard + 1, ... current+groupSize()-1 form a group.
-     * 9. If the form a group, then we reduce the frequency of the `nextCard` by 1.
-     * 10. If any card has frequency = 0, then it is exhausted and we remove from map.
-     * NOTE: 
-     * a) TreeMap implements the SortedMap interface.
-     * We can create the reference variable of type SortedMap, but LC wants me to import and then use it. So, I went ahead with having the reference as TreeMap only.
-     * Now, with this, we can make use of method - `firstKey()` to find the smallest key from the map.
-     * b) Removal is possible because we are querying the map every time in while loop. If we use, Map.Entry<>, we get a `ConcurrentModificationException`.
+    /*
+     * BETTER - greedy with a TreeMap
+     * Intuition: the smallest card left can only be the first card of its group. So a group must
+     *   start there. Groups need consecutive values, so we want the cards in sorted order, and
+     *   duplicates need counting. A TreeMap does both.
+     * Approach:
+     *   1. Prepare the sorted frequency map: key = hand[i], value = frequency.
+     *   2. Until the map is empty, take the smallest card, `currentCard = firstKey()`.
+     *   3. Check that currentCard, currentCard + 1, ..., currentCard + k - 1 all exist
+     *      (`nextCard = currentCard + i`). If one is missing, return false.
+     *   4. Reduce the frequency of each `nextCard` by 1. A card whose frequency becomes 0 is used
+     *      up, so remove it from the map.
+     *   Notes:
+     *   a) TreeMap implements the SortedMap interface. We could declare the variable as SortedMap,
+     *      but LC wants me to import it then, so the reference type is TreeMap. This also gives us
+     *      `firstKey()` to find the smallest key.
+     *   b) Removing is safe because we query the map again on every turn of the while loop. If we
+     *      looped over its entries (Map.Entry<>) and removed inside that loop, we would get a
+     *      `ConcurrentModificationException`.
+     * Dry run: hand = [1,2,3,6,2,3,4,7,8], k = 3
+     *   map = {1:1, 2:2, 3:2, 4:1, 6:1, 7:1, 8:1}
+     *   firstKey 1: take 1,2,3 -> {2:1, 3:1, 4:1, 6:1, 7:1, 8:1}
+     *   firstKey 2: take 2,3,4 -> {6:1, 7:1, 8:1}
+     *   firstKey 6: take 6,7,8 -> {}
+     *   map is empty -> true
+     *
+     *   hand = [1,2,2,4], k = 2: map = {1:1, 2:2, 4:1}
+     *   firstKey 1: take 1,2 -> {2:1, 4:1}
+     *   firstKey 2: take 2, then 3 is missing -> false
+     * TC: O(n log m).
+     *     Building the map: n inserts, O(log m) each.
+     *     firstKey(): called n/k times, O(log m) each.
+     *     containsKey, get, put: called for each of the n cards, O(log m) each.
+     *     remove: once per distinct value, O(log m).
+     *     In the worst case m = n.
+     * SC: O(m), the map (O(n) in the worst case)
      */
     public boolean isNStraightHand(int[] hand, int groupSize) {
         int n = hand.length;
@@ -61,43 +76,40 @@ class Solution {
     }
 }
 
+// refer LC editorial
 class Solution {
-    // refer LC editorial
-    // OPTIMAL (This specific HashMap approach aims for O(N) amortized time,
-    // but worst-case can be higher without pre-sorting or sorted iteration.
-    // TreeMap or sorting hand first guarantees O(N log N) or O(N log M_distinct)).
-    // T: O(n); amortized O(n) (Assuming average case behavior for HashMap operations
-    // and amortized analysis of the nested loops)
-    // S: O(n); (For the HashMap storing card frequencies)
-    /**
-     * Problem: Check if it's possible to rearrange the cards in `hand` into groups of `groupSize` consecutive cards.
-     * Approach Intuition:
-     * 1. Initial Check: If the total number of cards isn't divisible by `groupSize`,
-     * it's impossible to form valid groups.
-     * 2. Frequency Count: Use a HashMap to store the counts of each card. This helps manage duplicates.
-     * 3. Finding Sequence Starts: The core idea is to identify the "true" starting card of any potential sequence. For any card `c` encountered, if `c-1` exists and is available, then `c-1` is a better candidate to start a sequence.
-     * We backtrack from `c` to find the smallest `s` such that `s-1` is not available.
-     * This `s` is then a valid starting point for forming new groups.
-     * This is similar apporach to Longest Consecutive Sequence.
-     * 4. Group Formation: Once a valid starting card `s` is identified, form as many groups of `groupSize` as possible starting with `s`.
-     * 5. Iteration Strategy: The outer loop iterates through the original `hand` array.
-     * Each card from `hand` "triggers" the process of finding its true sequence start and then attempting to clear out all groups within a relevant range.
+    /*
+     * OPTIMAL - HashMap, walk back to the start of each sequence
+     * Intuition: we do not need to sort. For any card `c`, if `c-1` is still available, then `c-1`
+     *   is a better place to start. Walk down from `c` to the smallest `s` such that `s-1` is not
+     *   available. A group must start at `s`. This is similar to Longest Consecutive Sequence.
+     * Approach:
+     *   1. Build the frequency map of all cards.
+     *   2. Go through hand[] in its original order. Skip a card whose count is already 0.
+     *   3. Walk back: while `startCard - 1` has count > 0, decrement `startCard`.
+     *   4. For each `currentProcessHead` from `startCard` up to `card`: while it has copies left,
+     *      form a group of k cards starting there.
+     *   5. If a required card is missing, return false.
+     *   6. Cards are not removed when their count becomes 0. We check
+     *      `map.getOrDefault(card, 0) > 0` to see whether a card is available.
+     * Dry run: hand = [4,2,3,3,1,2], k = 3
+     *   map = {1:1, 2:2, 3:2, 4:1}
+     *   card 4: walk back 4 -> 3 -> 2 -> 1 (count of 0 is 0), startCard = 1
+     *           head 1: group 1,2,3 -> {1:0, 2:1, 3:1, 4:1}
+     *           head 2: group 2,3,4 -> {1:0, 2:0, 3:0, 4:0}
+     *           head 3, head 4: count 0, nothing to do
+     *   cards 2, 3, 3, 1, 2: count 0 -> skip
+     *   return true
      *
-     * 6. Detailed Algorithm Steps:
-     * a) Populate a frequency map with all cards from `hand`.
-     * b) Iterate through each `card` in the input `hand` array.
-     * c) For the current `card`, initialize `startCard = card`.
-     * d) Backtrack: While `startCard - 1` exists in the map with a count > 0,
-     * decrement `startCard`. This finds the smallest card of a currently
-     * available consecutive block that `card` is part of.
-     * e) Process identified block: Iterate a temporary `currentSequenceStarter` from the
-     * found `startCard` up to the original `card`. For each `currentSequenceStarter`:
-     * While `currentSequenceStarter` is still available in the map (count > 0):
-     * Attempt to form a group of `groupSize` starting with `currentSequenceStarter`.
-     * This involves checking for `groupSize` consecutive cards and decrementing their counts.
-     * f) If at any point a required card for a group is not available, return `false`.
-     * 7. Card Availability: Instead of removing cards when their count is zero,
-     * we rely on checking `map.getOrDefault(card, 0) > 0` to determine if a card is available to start or continue a group. Counts are just decremented.
+     *   hand = [1,2,2,4], k = 2: map = {1:1, 2:2, 4:1}
+     *   card 1: head 1: group 1,2 -> {1:0, 2:1, 4:1}
+     *   card 2: walk back: 1 has count 0, startCard = 2
+     *           head 2: group 2,3: take 2, then 3 is missing -> false
+     * TC: O(n) on average. Each of the n cards is used in a group once, and a value that was
+     *     walked over is used up in the same step, so it is not walked again. Map operations are
+     *     O(1) on average; with many hash collisions Java's HashMap can take O(log m) per
+     *     operation, giving O(n log m).
+     * SC: O(m), the map
      */
     public boolean isNStraightHand(int[] hand, int groupSize) {
         // If the total number of cards cannot be evenly divided into groups
@@ -129,7 +141,7 @@ class Solution {
                 startCard--;
             }
 
-            // Now, 'startCard' is the smallest card in a run of available cards connected to 'card'.
+            // Now, 'startCard' is the smallest card of the available consecutive sequence that ends at 'card'.
             // The loop `while(currentProcessHead <= card)` iterates from this 'startCard'
             // up to the original 'card' that triggered this search.
             // For each `currentProcessHead` in this range: if it's available, it *must*

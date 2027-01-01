@@ -1,19 +1,31 @@
+/*
+ * Gas Station: stations are in a circle. gas[i] = the gas you get at station `i`, cost[i] = the
+ * gas spent travelling from `i` to `i+1`. Starting with an empty tank, return the station from
+ * which you can complete one full circle, or -1. If an answer exists, it is guaranteed unique.
+ * Example: gas = [5,1,2,3,4], cost = [4,4,1,5,1] -> 4
+ * n = gas.length; diff[i] = gas[i] - cost[i], the change in the tank over one step.
+ */
+// refer NEETCODE for code and expln.
 class Solution {
-    // refer NEETCODE for code and expln.
-    // T: O(n^2); TLE
-    // S: O(1);
-    /**
-     * 1. Problem is we have gas[] and cost[]. gas[] = the gas I get in my tank at `i` (gas earned).
-     * cost[] = the gas spent in travelling from `i` to `i+1`.
-     * To find if there is any `i` from which I start and I can reach the same starting point, `i`.
-     * 2. So, if the difference, `gas[i]-cost[i] < 0` -> I cannot reach the next station. 
-     * 3. Brute Force - Try all indices. Start from all indices and try if it is possible to reach. Since answer is unique, so only one index will satisfy this.
-     * 4. So, try all indices -> Nested loops
-     * If for any `j` we can reach `i` again, return that `i`.
-     * Else, try for others.
-     * If not possile, return -1.
-     * 5. To go around the array again after `n-1` means, we need to `n-1+1=0`.
-     * 6. Logic: `(j+1)%n`, this does the trick.
+    /*
+     * BRUTE - try every starting station (TLE)
+     * Intuition: we want to know whether there is any `i` from which we can start and come back to
+     *   `i`, so try them all.
+     * Approach:
+     *   1. Try all indices as the start, using nested loops.
+     *   2. If diff[i] < 0, we cannot even reach the next station from `i`, so skip it.
+     *   3. Keep travelling while the tank does not go negative. If `j` gets back to `i`, return `i`.
+     *      Else try the next start. If no start works, return -1.
+     *   4. To go around the array again after n-1, we need the next index to be 0.
+     *      `(j+1) % n` does the trick.
+     * Dry run: gas = [5,1,2,3,4], cost = [4,4,1,5,1], diff = [1,-3,1,-2,3]
+     *   i=0: tank 1.  j=1: tank -2 -> break
+     *   i=1: diff -3 -> skip
+     *   i=2: tank 1.  j=3: tank -1 -> break
+     *   i=3: diff -2 -> skip
+     *   i=4: tank 3.  j=0: 4, j=1: 1, j=2: 2, j=3: 0.  j=4 = i -> return 4
+     * TC: O(n^2), each of the n starts may travel almost the whole circle before failing
+     * SC: O(1)
      */
     public int canCompleteCircuit(int[] gas, int[] cost) {
         int n = gas.length;
@@ -43,18 +55,37 @@ class Solution {
     }
 }
 
+// refer NEETCODE for code and expln.
+// CodeStorywithmik also has a simple explanation
 class Solution {
-    // refer NEETCODE for code and expln.
-    // CodeStorywithmik also has a simple explanation
-    // T: O(n); GREEDY
-    // S: O(1);
-    /**
-     * 1. We can start only from the index where the tank has gas remaining. So, totalGasRemaining at `i` should be >= 0.
-     * 2. Also, the solution to the problem does not exist if Sum(gas) - Sum(cost) < 0, because in this case we don't have enough gas to cover the entire array back to starting point.
-     * 3. Hence, greedily start only from index `i`, then travel. Since, the answer is unique, so only index would result in completing the entire trip.
-     * 4. Start from all indicies, but if there is an index with which where the totalGasRemaining till there is >= 0, then we can reach the next index.
-     * Since, only one such index, so we don't need to check by going around the array again to validate the index found.
-     * 5. If it is not possible to start from an index, reset the totalGasRemaining and the start index.
+    /*
+     * OPTIMAL - greedy
+     * Intuition:
+     *   1. We can only start at an index where the tank does not go negative, i.e. diff[start] >= 0.
+     *   2. If sum(gas) - sum(cost) < 0, there is not enough gas to get around, so there is no answer.
+     *   3. If we start at `start` and the tank first goes negative at `i`, no station from `start`
+     *      to `i` can be the answer: we reached each of them with 0 or more gas, so starting there
+     *      with an empty tank cannot do better. The next candidate is i+1.
+     * Approach:
+     *   1. Return -1 if the total gas is less than the total cost.
+     *   2. Keep `totalGasRemaining`, the tank since `start`.
+     *   3. If it goes negative, reset it to 0 and set start = i + 1.
+     *   4. The `start` left at the end is the answer. We do not need to go around the array again to
+     *      check it: the total is >= 0, so the gas left over from `start` to n-1 covers the
+     *      shortfall of the part before it.
+     * Dry run: gas = [5,1,2,3,4], cost = [4,4,1,5,1], diff = [1,-3,1,-2,3]
+     *   totalGas = 15, totalCost = 15 -> 15 - 15 = 0, not < 0, so an answer exists
+     *   i  diff  totalGasRemaining  start
+     *   0    1          1             0
+     *   1   -3         -2 -> 0        2
+     *   2    1          1             2
+     *   3   -2         -1 -> 0        4
+     *   4    3          3             4
+     *   return 4
+     *
+     *   gas = [2,3,4], cost = [3,4,3]: totalGas 9 < totalCost 10 -> return -1
+     * TC: O(n), one pass each for total gas, total cost and finding `start`
+     * SC: O(1)
      */
     public int canCompleteCircuit(int[] gas, int[] cost) {
         int n = gas.length;

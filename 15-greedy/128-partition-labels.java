@@ -1,33 +1,36 @@
+/*
+ * Partition Labels: split `s` into as many parts as possible so that each letter appears in at
+ * most one part. Return the part sizes. `s` has lowercase English letters.
+ * Example: s = "abacbdee" -> [5,1,2], from "abacb", "d", "ee"
+ * N = s.length().
+ */
+// refer NEETCODE
 class Solution {
-    // refer NEETCODE
-    // T: O(N); where N is the length of s (two passes over s).
-    // S: O(1); (or O(26) for lowercase alphabets in map).
-    /**
-     * Problem: Partition string `s` into the maximum number of parts such that
-     * each letter appears in at most one part.
-     *
-     * Approach: Greedy
-     * 1. Preprocessing: Determine the last occurrence index for every character in `s`.
-     * This tells us how far a partition must extend if it includes that character.
-     *
-     * 2. Iteration and Partitioning:
-     * - Iterate through the string, maintaining `current_max_reach`, which is the
-     * farthest last occurrence index of any character encountered in the current
-     * developing partition.
-     * - Also, track `current_partition_size`.
-     * - For each character `s[i]`:
-     * - Update `current_max_reach = max(current_max_reach, last_occurrence[s[i]])`.
-     * - Increment `current_partition_size`.
-     * - If the current index `i` equals `current_max_reach`:
-     * - It means all characters within the current segment [start_of_partition, i]
-     * do not appear beyond `i`.
-     * - This is the earliest point we can close the current partition.
-     * - Add `current_partition_size` to results and reset it for the next partition.
-     *
-     * Why this works:
-     * The greedy strategy of closing a partition as soon as all its characters' global last
-     * occurrences are contained within it ensures each partition is as small as possible,
-     * thus maximizing the total number of partitions.
+    /*
+     * OPTIMAL - greedy, close a part at the last occurrence
+     * Intuition: a part that contains a letter must reach that letter's last occurrence. Once every
+     *   letter in the current part has its last occurrence inside it, close it. Closing as early as
+     *   possible makes each part as small as possible, so we get the most parts.
+     * Approach:
+     *   1. Store the last index of every character: map (char -> last index).
+     *   2. Walk through the string. `end` = the farthest last index of any character in the current
+     *      part, `size` = the length of the current part.
+     *   3. When i == end, none of the part's letters appears later: add `size` to `res` and reset it.
+     * Dry run: s = "abacbdee"
+     *   index:  0 1 2 3 4 5 6 7
+     *   s:      a b a c b d e e
+     *   map = {a:2, b:4, c:3, d:5, e:7}
+     *   i  char  last  end  size
+     *   0   a     2     2    1
+     *   1   b     4     4    2
+     *   2   a     2     4    3
+     *   3   c     3     4    4
+     *   4   b     4     4    5    i == end -> res = [5]
+     *   5   d     5     5    1    i == end -> res = [5,1]
+     *   6   e     7     7    1
+     *   7   e     7     7    2    i == end -> res = [5,1,2]
+     * TC: O(N), two passes over s
+     * SC: O(1), the map and `res` hold at most 26 entries (lowercase letters)
      */
     public List<Integer> partitionLabels(String s) {
         List<Integer> res = new ArrayList<>();
