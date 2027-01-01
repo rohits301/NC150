@@ -1,9 +1,34 @@
+/*
+ * Koko Eating Bananas: there are piles of bananas and `h` hours. Koko eats at speed k bananas
+ * per hour, from one pile per hour. If the pile has fewer than k, she finishes it and waits for
+ * the next hour. Return the smallest k that finishes all piles within `h` hours (h >= n).
+ * Example: piles = [3,6,7,11], h = 8 -> 4
+ * n = number of piles, m = max pile (11 in the example)
+ *
+ * A pile takes ceil(pile / k) hours, written in the code as (pile + k - 1) / k:
+ * - A leftover smaller than k still takes a full hour, so we must round up.
+ * - Integer division rounds down. Adding k - 1 first makes it round up.
+ * - e.g. k = 4, pile = 9:  (9 + 4 - 1) / 4 = 12 / 4 = 3
+ *        k = 4, pile = 11: (11 + 4 - 1) / 4 = 14 / 4 = 3
+ *        k = 4, pile = 8:  (8 + 4 - 1) / 4 = 11 / 4 = 2 (exact, so no extra hour)
+ */
 class Solution {
-    // BRUTE FORCE
-    // T: O(m*n); m = max pile, n = number of piles
-    // S: O(1)
     /*
-     * Try speeds k = 1, 2, 3, ... and return the first one that finishes within h hours.
+     * BRUTE - try every speed from 1 upwards
+     * Intuition: the first speed that is fast enough is the smallest one.
+     * Approach:
+     *   1. Try speeds k = 1, 2, 3, ...
+     *   2. Add up the hours for all piles at speed k.
+     *   3. Return the first k that finishes within `h` hours.
+     *   Note: this is too slow for the largest inputs (m up to 10^9, n up to 10^4).
+     * Dry run: piles = [3,6,7,11], h = 8
+     *   k   hours for [3,6,7,11]     total   within 8?
+     *   1   3 + 6 + 7 + 11            27     no
+     *   2   2 + 3 + 4 + 6             15     no
+     *   3   1 + 2 + 3 + 4             10     no
+     *   4   1 + 2 + 2 + 3              8     yes, return 4
+     * TC: O(m * n). The answer is at most m (because h >= n), and each speed checks n piles.
+     * SC: O(1)
      */
     public int minEatingSpeed(int[] piles, int h) {
         // Start checking for the eating speed k from 1, the smallest possible speed.
@@ -36,35 +61,30 @@ class Solution {
 
 class Solution {
     // refer STRIVER
-    // T: O(n log m); m = max pile
-    // S: O(1)
     /*
-     * Example: piles = [3,6,7,11], h = 8  ->  4
-     *
-     * Approach (binary search on the eating speed, not on the array):
-     * - The slowest speed is 1 banana per hour. The fastest worth trying is the
-     *   largest pile (11): every pile then takes 1 hour, so going faster saves nothing.
-     *   `lo` and `hi` start at these two limits.
-     * - Try the middle speed `mid`. A pile takes ceil(pile / mid) hours, and
-     *   `time` is the total for all piles.
-     * - time <= h: `mid` is fast enough. Save it in `ans`, then check if a slower
-     *   speed also works (hi = mid - 1).
-     * - time > h: `mid` is too slow. Only faster speeds can work (lo = mid + 1).
-     * - When lo > hi, there is nothing left to try. `ans` is the slowest speed that worked.
-     *
-     * Why ceil(pile / mid) is written as (pile + mid - 1) / mid:
-     * - A leftover smaller than `mid` still takes a full hour, so we must round up.
-     * - Integer division rounds down. Adding mid - 1 first makes it round up.
-     * - e.g. k = 4, val = 9:  (9 + 4 - 1) / 4 = 12 / 4 = 3
-     *        k = 4, val = 11: (11 + 4 - 1) / 4 = 14 / 4 = 3
-     *        k = 4, val = 8:  (8 + 4 - 1) / 4 = 11 / 4 = 2 (exact, so no extra hour)
-     *
-     * Dry run (h = 8):
+     * OPTIMAL - binary search on the eating speed, not on the array
+     * Intuition: if a speed is fast enough, every faster speed is too. If it is too slow, every
+     *   slower speed is too. So the speeds can be binary searched.
+     * Approach:
+     *   1. The slowest speed is 1 banana per hour. The fastest worth trying is the largest pile:
+     *      every pile then takes 1 hour, so going faster saves nothing.
+     *      `lo` and `hi` start at these two limits.
+     *   2. Try the middle speed `mid`. `time` is the total hours for all piles at that speed.
+     *   3. time <= h: `mid` is fast enough. Save it in `ans`, then check if a slower speed also
+     *      works (hi = mid - 1).
+     *   4. time > h: `mid` is too slow. Only faster speeds can work (lo = mid + 1).
+     *   5. When lo > hi, there is nothing left to try. `ans` is the slowest speed that worked.
+     *   Note: eatBananas stops adding once time > h. Without this the int total could overflow
+     *     (10^4 piles of 10^9 at speed 1). With it, `time` stays within int for the problem limits.
+     * Dry run: piles = [3,6,7,11], h = 8   (max = 11)
      *   lo  hi  mid   hours for [3,6,7,11]    what next
      *    1  11   6    1 + 1 + 2 + 2 =  6      fast enough, ans = 6, hi = 5
      *    1   5   3    1 + 2 + 3 + 4 = 10      too slow, lo = 4
      *    4   5   4    1 + 2 + 2 + 3 =  8      fast enough, ans = 4, hi = 3
      *   Now lo (4) > hi (3), so stop and return ans = 4.
+     * TC: O(n log m). Finding the max is O(n). The binary search over speeds 1 to m takes
+     *   O(log m) steps, and each step checks up to n piles.
+     * SC: O(1)
      */
     public int minEatingSpeed(int[] piles, int h) {
         int max = -1;
