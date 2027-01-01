@@ -144,8 +144,11 @@ class Solution {
      *             • Move to right: curr = curr.right
      *
      * 3. When the traversal ends, res holds the k-th smallest value.
-     *    Do not stop early at count == k: that would leave threads behind and
-     *    the tree would stay modified.
+     *
+     * =================================================================
+     *  REMEMBER: DO NOT STOP EARLY AT count == k
+     *  Returning early leaves threads behind: THE TREE STAYS MODIFIED.
+     * =================================================================
      *
      * Time Complexity: O(n) amortized (each edge is traversed at most twice).
      * Space Complexity: O(1) extra nodes (threads reuse null pointers).
