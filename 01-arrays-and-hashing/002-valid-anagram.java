@@ -1,17 +1,19 @@
 /*
  * Valid Anagram: do s and t contain the same letters the same number of times?
  * Example: s = "anagram", t = "nagaram" -> true
- * n = s.length(); strings of different length can never be anagrams.
+ * n = s.length(). Strings of different length can never be anagrams.
  * s and t have only lowercase English letters.
  */
 class Solution {
     /*
      * BRUTE - sorting
-     * Intuition: anagrams become identical once their letters are sorted.
-     * Approach: sort both character arrays and compare them.
-     * Dry run: "anagram" -> "aaagmnr", "nagaram" -> "aaagmnr" -> equal -> true.
-     * TC: O(n log n)
-     * SC: O(n) for the two character arrays
+     * Intuition: two anagrams become the same string once their letters are sorted.
+     * Approach: turn both strings into char arrays, sort them and compare.
+     * Dry run: s = "anagram", t = "nagaram"
+     *   sorted s1 = [a,a,a,g,m,n,r]
+     *   sorted t1 = [a,a,a,g,m,n,r]  -> equal -> true
+     * TC: O(n log n) for sorting both arrays
+     * SC: O(n) for the two char arrays
      */
     public boolean isAnagram(String s, String t) {
         if (s.length() != t.length()) {
@@ -23,6 +25,7 @@ class Solution {
         Arrays.sort(s1);
         Arrays.sort(t1);
 
+        // compare whether two arrays are equal
         return Arrays.equals(s1, t1);
     }
 }
@@ -30,16 +33,19 @@ class Solution {
 class Solution {
     /*
      * BETTER - HashMap counts
-     * Intuition: letters of s add to a count, letters of t cancel it. Anagrams cancel fully.
+     * Intuition: add 1 for every letter of s and subtract 1 for every letter of t.
+     *   If they are anagrams, everything cancels out to 0.
      * Approach:
-     *   1. `map` stores letter -> (count in s) - (count in t).
-     *   2. Walk both strings together, +1 for s and -1 for t.
-     *   3. Every count must end at 0.
-     * Dry run: s = "ab", t = "ba"
-     *   i=0: a=1, b=-1
-     *   i=1: b=0, a=0   -> all zero -> true
-     * TC: O(n)
-     * SC: O(1), at most 26 keys
+     *   1. `map` stores letter -> (times seen in s) - (times seen in t).
+     *   2. Walk both strings together.
+     *   3. Every count must be 0 at the end.
+     * Dry run: s = "aab", t = "aba"
+     *   i=0: s has 'a' (+1), t has 'a' (-1) -> {a:0}
+     *   i=1: s has 'a' (+1), t has 'b' (-1) -> {a:1, b:-1}
+     *   i=2: s has 'b' (+1), t has 'a' (-1) -> {a:0, b:0}
+     *   all counts are 0 -> true
+     * TC: O(n), one pass over the strings and then at most 26 counts are checked
+     * SC: O(1), the map holds at most 26 letters
      */
     public boolean isAnagram(String s, String t) {
         if (s.length() != t.length()) {
@@ -48,6 +54,8 @@ class Solution {
 
         Map<Character, Integer> map = new HashMap<>();
 
+        // increase frequency of characters of "s"
+        // decrease frequency of characters of "t"
         for (int i = 0; i < s.length(); i++) {
             char ch1 = s.charAt(i);
             char ch2 = t.charAt(i);
@@ -67,23 +75,28 @@ class Solution {
 class Solution {
     /*
      * OPTIMAL - count array
-     * Intuition: only 26 letters are possible, so an array can replace the map.
-     * Approach: same as BETTER, with `freq[letter - 'a']` as the count.
-     * Dry run: s = "ab", t = "ca"
-     *   i=0: freq[a]=1, freq[c]=-1
-     *   i=1: freq[b]=1, freq[a]=0   -> b and c are not zero -> false
-     * TC: O(n)
-     * SC: O(1)
+     * Intuition: there are only 26 possible letters, so an array can do the job of the map.
+     * Approach: same as BETTER, with `freq[letter - 'a']` as the count of that letter.
+     * Dry run: s = "rat", t = "car"
+     *   i=0: freq[r] = 1,  freq[c] = -1
+     *   i=1: freq[a] = 1,  then freq[a] = 0
+     *   i=2: freq[t] = 1,  freq[r] = 0
+     *   freq[c] = -1 and freq[t] = 1 are not 0 -> false
+     * TC: O(n), one pass over the strings and one over the 26 slots
+     * SC: O(1), the array always has 26 slots
      *
-     * Follow-up (Unicode input): use a HashMap keyed by code point, since 26 slots are not enough.
+     * Follow-up (Unicode input): 26 slots are not enough, so use a HashMap keyed by code point.
      */
     public boolean isAnagram(String s, String t) {
         if (s.length() != t.length()) {
             return false;
         }
 
+        // a freq array of size 26 to map all characters
         int[] freq = new int[26];
 
+        // increase frequency of characters of "s"
+        // decrease frequency of characters of "t"
         for (int i = 0; i < s.length(); i++) {
             freq[s.charAt(i) - 'a']++;
             freq[t.charAt(i) - 'a']--;

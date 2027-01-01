@@ -3,24 +3,32 @@
  * Premium problem on LeetCode; available on LintCode.
  * Example: ["hi","a#b"] -> "2#hi3#a#b" -> ["hi","a#b"]
  */
+// From LintCode
 class Solution {
     /*
      * OPTIMAL - length prefix
-     * Intuition: a separator alone fails because a string may contain it. If each string is
-     *   preceded by its length, we know exactly how many characters to take.
+     * Intuition: a separator alone is not enough, because a string may contain the separator.
+     *   If we write the length before each string, we know how many characters belong to it.
      * Approach:
-     *   encode: for each string write length + "#" + string into `sb`.
-     *   decode: `i` is the start of a length. Move `j` to the next "#", read `len`,
-     *           take the `len` characters after "#", then move both to the following length.
-     *           A "#" or digit inside a string is never read as a separator.
-     * Dry run:
-     *   encode: "hi" -> "2#hi", "a#b" -> "3#a#b", result "2#hi3#a#b"
-     *   decode: i=0, j=1, len=2, take "hi",  i=j=4
-     *           i=4, j=5, len=3, take "a#b", i=j=9 = end
-     * TC: O(L + n) for each of encode and decode
+     *   encode: for each string, write (length + "#" + string) into `sb`.
+     *   decode: 1. `i` is where a length starts. Move `j` forward to the next "#".
+     *           2. The digits between `i` and `j` give `len`.
+     *           3. Take the `len` characters after "#". A "#" or digit inside them does not matter.
+     *           4. Move `i` and `j` to the start of the next length.
+     * Dry run: strs = ["hi","a#b"]
+     *   encode:
+     *     "hi"  -> sb = "2#hi"
+     *     "a#b" -> sb = "2#hi3#a#b"
+     *   decode:
+     *     index: 0 1 2 3 4 5 6 7 8
+     *     char:  2 # h i 3 # a # b
+     *     i=0, j moves to 1 -> len = 2, take index 2..3 = "hi",  i = j = 4
+     *     i=4, j moves to 5 -> len = 3, take index 6..8 = "a#b", i = j = 9
+     *     j = length of the string -> stop -> ["hi","a#b"]
+     * TC: O(L + n) for encode and for decode; n = number of strings, L = total characters in them.
+     *     Each character is handled once, plus a length and a "#" for each string.
+     *     n counts separately because empty strings still take space: ["",""] -> "0#0#"
      * SC: O(L + n) for the encoded string or the decoded list
-     *   n = number of strings, L = total characters in them
-     *   n counts separately because empty strings still take space: ["",""] -> "0#0#"
      */
     public String encode(List<String> strs) {
         StringBuilder sb = new StringBuilder();
@@ -31,6 +39,9 @@ class Solution {
         return sb.toString();
     }
 
+    // "i" is always on the number
+    // "j" is on "#"
+    // and "j+1" on first character of string
     public List<String> decode(String str) {
         List<String> strs = new ArrayList<>();
         int i = 0, j = 0;
@@ -40,10 +51,12 @@ class Solution {
                 j++;
             }
 
+            // now str.charAt(j) = '#'
             int len = Integer.parseInt(str.substring(i, j));
             i = j + 1 + len;
             strs.add(str.substring(j + 1, i));
 
+            // setup for next iteration
             j = i;
         }
         return strs;

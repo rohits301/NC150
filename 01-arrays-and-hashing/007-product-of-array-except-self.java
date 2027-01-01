@@ -7,10 +7,14 @@
 class Solution {
     /*
      * BRUTE - multiply all others (TLE)
-     * Intuition: do exactly what the question says for every index.
+     * Intuition: do exactly what the question says, for every index.
      * Approach: for each i, multiply every nums[j] with j != i into `product`.
-     * Dry run: i=0: 2*3*4 = 24, i=1: 1*3*4 = 12, i=2: 8, i=3: 6
-     * TC: O(n^2)
+     * Dry run: nums = [1,2,3,4]
+     *   i=0: 2 * 3 * 4 = 24
+     *   i=1: 1 * 3 * 4 = 12
+     *   i=2: 1 * 2 * 4 = 8
+     *   i=3: 1 * 2 * 3 = 6    -> [24,12,8,6]
+     * TC: O(n^2), for each of the n indices we go through all n numbers
      * SC: O(1)
      */
     public int[] productExceptSelf(int[] nums) {
@@ -34,27 +38,33 @@ class Solution {
 class Solution {
     /*
      * BETTER - left and right product arrays
-     * Intuition: answer[i] = (product left of i) * (product right of i).
+     * Intuition: answer[i] = (product of everything left of i) * (product of everything right of i).
      * Approach:
-     *   1. `lp[i]` = product of everything before i; `rp[i]` = product of everything after i.
+     *   1. `lp[i]` = product of the numbers before i, `rp[i]` = product of the numbers after i.
      *   2. lp[0] and rp[n-1] are 1, as there is nothing on that side.
      *   3. Multiply them position by position. No division is needed.
-     * Dry run: lp = [1,1,2,6], rp = [24,12,4,1] -> answer = [24,12,8,6]
-     * TC: O(n)
-     * SC: O(n)
+     * Dry run: nums = [1,2,3,4]
+     *   lp, left to right: [1, 1*1, 1*2, 2*3]  = [1,1,2,6]
+     *   rp, right to left: [12*2, 4*3, 1*4, 1] = [24,12,4,1]
+     *   answer = [1*24, 1*12, 2*4, 6*1]        = [24,12,8,6]
+     * TC: O(n), three separate passes
+     * SC: O(n) for `lp` and `rp`
      */
     public int[] productExceptSelf(int[] nums) {
 
         int n = nums.length;
         int[] answer = new int[n];
-        int[] lp = new int[n];
-        int[] rp = new int[n];
+        int[] lp = new int[n]; //left product = product of ele. before i
+        int[] rp = new int[n]; //right product = product of ele. after i
 
+        // handling corner cases
         lp[0] = 1;
         rp[n - 1] = 1;
+        // creating left product array
         for (int i = 1; i < n; i++) {
             lp[i] = lp[i - 1] * nums[i - 1];
         }
+        // creating right product array
         for (int i = n - 2; i >= 0; i--) {
             rp[i] = rp[i + 1] * nums[i + 1];
         }
@@ -69,38 +79,49 @@ class Solution {
 class Solution {
     /*
      * OPTIMAL - running products
-     * Intuition: same as BETTER, but keep each side's product in one variable
-     *   and use `answer` itself for storage.
+     * Intuition: same idea as BETTER, but keep each side's product in one variable and
+     *   build the result directly in `answer`.
      * Approach:
-     *   1. Left to right: `left` = product before i; write it to answer[i].
-     *   2. Right to left: `right` = product after i; multiply it into answer[i].
-     * Dry run:
-     *   pass 1: answer = [1,1,2,6]
-     *   pass 2: i=2: right=4  -> answer[2]=8
-     *           i=1: right=12 -> answer[1]=12
-     *           i=0: right=24 -> answer[0]=24  -> [24,12,8,6]
-     * TC: O(n)
-     * SC: O(1)
+     *   1. Left to right: `left` = product of the numbers before i. Write it to answer[i].
+     *   2. Right to left: `right` = product of the numbers after i. Multiply it into answer[i].
+     * Dry run: nums = [1,2,3,4]
+     *   left to right:
+     *     i=1: left = 1, answer[1] = 1
+     *     i=2: left = 2, answer[2] = 2
+     *     i=3: left = 6, answer[3] = 6     answer = [1,1,2,6]
+     *   right to left:
+     *     i=2: right = 4,  answer[2] = 2 * 4  = 8
+     *     i=1: right = 12, answer[1] = 1 * 12 = 12
+     *     i=0: right = 24, answer[0] = 1 * 24 = 24    answer = [24,12,8,6]
+     * TC: O(n), two passes
+     * SC: O(1), only `left` and `right` besides the answer
      *
-     * Why not divide the total product by nums[i]: it breaks when there is a zero.
-     *   [-1,1,0,-3,3] -> [0,0,9,0,0]    [0,4,0] -> [0,0,0]
+     * Edge cases (why this beats dividing the total product by nums[i]):
+     *   one zero:  [-1,1,0,-3,3] -> [0,0,9,0,0], only the zero's index is non-zero
+     *   two zeros: [0,4,0]       -> [0,0,0], every product still contains a zero
      */
     public int[] productExceptSelf(int[] nums) {
 
         int n = nums.length;
         int[] answer = new int[n];
         int left = 1, right = 1;
-        answer[0] = 1; // nothing to the left of index 0
+        // initializing corner elements
+        answer[0] = 1;
         answer[n - 1] = 1;
 
+        // building answer with left product, that is answer[i] = product of num before i
         for (int i = 1; i < n; i++) {
             left = left * nums[i - 1];
             answer[i] = left;
         }
+        // building answer with right product, that is, we have left product already in
+        // answer[i], so multiply it with right product of i to get final answer
         for (int i = n - 2; i >= 0; i--) {
             right = right * nums[i + 1];
             answer[i] = answer[i] * right;
         }
+        // this handles corner cases as answer[n-1] is updating in the first iteration
+        // and ans[0] is updated in the second iteration
         return answer;
     }
 }
