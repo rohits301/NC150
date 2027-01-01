@@ -93,8 +93,8 @@ class DetectSquares {
 
 // refer NEETCODE
 // OPTIMAL
-// T: add() -> O(1), count() -> O(n)
-// S: O(n); only map is used.
+// T: add() -> O(1) average, count() -> O(P) average; P = distinct points
+// S: O(P); only map is used.
 /*
  * Improvement:
  * - We don’t need pointsList, since pointsCount already tracks frequencies.

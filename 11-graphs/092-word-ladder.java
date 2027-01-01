@@ -1,7 +1,9 @@
 // refer STRIVER Word Ladder - I
-// T: O(n*m*26); average word length in wordList = m
-// n = wordList.length
-// S: O(n); queue will have atmost n words
+// T: O(26 * N * L^2) = O(N * L^2); N = words in wordList, L = word length
+//    - each word is queued at most once (it is removed from the set when queued)
+//    - for each queued word we try L positions * 26 letters = 26 * L new words
+//    - building and hashing each new word costs O(L), so 26 * L * L per queued word
+// S: O(N * L); the set and queue hold up to N words of length L
 // BFS
 // trying all 26 characters for all positions of the word
 // if they exist in the set

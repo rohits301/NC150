@@ -1,9 +1,5 @@
 /**
  * Twitter System Design - Machine Coding
- * TC: O(klogk) -> follow(), unfollow(), postTweet() -> O(1);
- * getNewsFeed() -> It should be O(K * M_limit * log(K * M_limit) + N_feed * log(K * M_limit)) where K is number of followees, M_limit is 10 (tweets per user added to PQ), N_feed is 10 (news feed size). This simplifies to O(K log K) if we treat 10 as a constant.
- * SC: O(NumUsers + TotalTweets + TotalFollowRelationships). Temporary space for getNewsFeed is O(MaxFolloweesOfOneUser)
- * 
  * 1. We need to store the list of tweets posted by any user. This can be stored in a list or a hash set. But, we need to make sure the tweets are ordered on the timestamp. So, we insert the latest tweet at the beginning. Hence, we use `LinkedList` and insert at `head` everytime.
  * 2. Every users follows people (followee) and is followed by some people (followers). Hence, we need to store all the users globally. So, a map for faster look-up.
  * 3. The time at which a tweet is posted has to be maintained globally.
@@ -18,6 +14,10 @@
  *
  */
 class Twitter {
+    // T: postTweet, follow, unfollow O(1) average
+    //    getNewsFeed O(F log F); F = followees. At most 10 * (F + 1) tweets go into the PQ
+    //    and at most 10 are polled; 10 is a constant
+    // S: O(users + tweets + follow links) overall, O(F) extra for getNewsFeed
     // Tweet object has time and tweetId
     private class Tweet {
         private int time;

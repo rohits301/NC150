@@ -67,6 +67,8 @@ class Solution {
 }
 
 class Solution {
+    // T: O(n), the traversal still visits the rest of the tree after finding the answer
+    // S: O(h) recursion stack; h = tree height
     /*
      * Using a small holder class to track state in recursion:
      *

@@ -1,4 +1,6 @@
 class Solution {
+    // T: exponential in the worst case, a cell can be queued many times
+    // S: exponential in the worst case, for the same reason
     // Walls And Gates - LC Premium
     // BELOW GIVES WRONG RESULT, EXPLAINED IN NOTE
     // submit on NeetCode
@@ -59,6 +61,8 @@ class Solution {
 }
 
 class Solution {
+    // T: O(m*n), each cell is queued at most once
+    // S: O(m*n)
     // Walls And Gates - LC Premium
     // submit on NeetCode
     /**

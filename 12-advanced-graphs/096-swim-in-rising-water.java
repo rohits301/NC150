@@ -1,4 +1,6 @@
 class Solution {
+    // T: O(n^2 log n); the grid is n x n
+    // S: O(n^2)
     // refer NEETCODE
     public static final int[][] directions = {
             { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 }
