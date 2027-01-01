@@ -30,8 +30,8 @@ class KthLargest {
 
 // refer NEETCODE
 // OPTIMAL
-// T: O(m * log k); `m` calls made to add method, and O(log k) for addition and removal from heap.
-// S: O(k); O(k) - heap size
+// T: O((n + m) * log k); O(n log k) to build from n nums, O(log k) for each of the m add() calls
+// S: O(k); heap size
 /*
  * 1. Use min heap of size k.
  * 2. In case of k-largest, we always go with min heap. Because, in a min heap of size k, the kth largest will be at peek of the heap.
@@ -39,8 +39,6 @@ class KthLargest {
  * 4. If size > k, poll() from heap.
  */
 class KthLargest {
-    // T: O(n log k) to build, O(log k) per add
-    // S: O(k)
     PriorityQueue<Integer> minHeap;
     int k;
 

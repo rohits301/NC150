@@ -100,8 +100,6 @@ class Solution {
  * - If a cycle exists, slow and fast will eventually meet.
  * - If the sequence reaches 1, it is a happy number.
  */
-// T: O(log n)
-// S: O(1)
 class Solution {
     // T: O(log n)
     // S: O(1)

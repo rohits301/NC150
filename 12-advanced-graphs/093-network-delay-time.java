@@ -59,7 +59,6 @@ class Solution {
     // T: O(V + E log V); V = nodes, E = edges
     // S: O(V + E)
     // single source shortest path - Dijikstra
-    // PQ approach - O(E*logV)
     public static final int INF = Integer.MAX_VALUE;
 
     public int networkDelayTime(int[][] times, int n, int k) {

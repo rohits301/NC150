@@ -1,6 +1,4 @@
 // refer STRIVER old videos for examples and expln.
-// T: Average O(1) - get, put, insert, remove
-// S: O(capacity) - map size and List size
 /**
  * Requirement -
  * maintain the insertion order
@@ -31,8 +29,8 @@
  * 10. remove() -> remove the key from map and link the node's previous to node's next.
  */
 class LRUCache {
-    // T: O(1) average for get and put
-    // S: O(capacity)
+    // T: O(1) average for get, put, insert and remove (HashMap operation + pointer updates)
+    // S: O(capacity); map and list size
     private static class Node {
         int key;
         int value;

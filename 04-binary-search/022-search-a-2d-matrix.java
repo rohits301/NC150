@@ -32,7 +32,7 @@ class Solution {
 class Solution {
 
     // refer STRIVER
-    // OPTIMAL - O(log (m*n))
+    // OPTIMAL
     // T: O(log(m*n)); m = rows, n = columns
     // S: O(1)
     /*

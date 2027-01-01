@@ -13,13 +13,14 @@
  * - The substring before "#" gives us the length of the next string.
  * - We extract that number of characters immediately after "#" as the original string.
  * - We repeat this process until we've decoded all strings.
- * 
- * Time Complexity: O(n) and Space Complexity: O(n), where n is the total number of characters in all strings combined.
  */
 // From LintCode
 class Solution {
-    // T: O(L + n) for both encode and decode; L = total characters, n = number of strings
+    // T: O(L + n) for both encode and decode
     // S: O(L + n) for the encoded string or the decoded list
+    //    n = number of strings, L = total characters in them (without lengths and "#")
+    //    e.g. ["hello", "world"] -> n = 2, L = 10, encoded "5#hello5#world" = 14 chars
+    //    n is counted separately since empty strings still cost: ["", "", ""] -> L = 0, "0#0#0#"
 
     public String encode(List<String> strs) {
         StringBuilder sb = new StringBuilder();

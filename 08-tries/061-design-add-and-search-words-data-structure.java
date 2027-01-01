@@ -1,13 +1,10 @@
 /*
 * Refer NEETCODE
-* Time Complexity:
-* - addWord(word) -> O(N), where N is the length of the word.
-* - search(word) -> O(26^M) in the worst case (when word consists entirely of '.' wildcards).
-*
-* Space Complexity: O(N) for storing words in the Trie.
 */
 class WordDictionary {
-    // T: addWord O(L); search O(L) without '.', O(N) in the worst case with '.'
+    // T: addWord O(L)
+    //    search O(L) without '.'; with '.', worst case O(min(N, 26^L)),
+    //    as each '.' branches into up to 26 children but no node is visited twice
     //    L = word length, N = number of trie nodes
     // S: O(N) for the trie, O(L) recursion stack for search
 
