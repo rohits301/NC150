@@ -1,10 +1,34 @@
+/*
+ * Merge Triplets to Form Target Triplet: merging two triplets takes the maximum at each of the
+ * three positions. Can some merges produce `target`?
+ * Example: triplets = [[2,5,3],[1,8,4],[1,7,5]], target = [2,7,5] -> true
+ * N = number of triplets.
+ */
+// refer NEETCODE
 class Solution {
-    // refer NEETCODE
-    // his solution won't work because we have case where
-    // target = [5,5,5], so `good` will have only one element.
-    // The below works because it checks that all the values of target exist in the triplets[] at the required indices.
-    // T: O(N), where N is the number of triplets. We iterate through the triplets once.
-    // S: O(1), constant extra space.
+    /*
+     * OPTIMAL - greedy, use only triplets that do not overshoot
+     * Intuition: a merge takes maximums, so a value can never go down. A triplet with any value
+     *   larger than the target can never be used. All other triplets can be merged safely, so we
+     *   only need each target value to appear, at its own position, in one of them.
+     *   Note: we must track positions, not values. A set of matched values would not work when
+     *   target = [5,5,5], because it would only ever hold one element. (A set of the positions
+     *   0, 1, 2 does work.) Here three booleans do that job.
+     * Approach:
+     *   1. Skip a triplet if any of its values is larger than the target value.
+     *   2. For the others, mark each position whose value equals the target.
+     *   3. Return true once all three positions are marked.
+     * Dry run: triplets = [[2,5,3],[1,8,4],[1,7,5]], target = [2,7,5]
+     *   triplet   too large?    found0  found1  found2
+     *   [2,5,3]   no              T       F       F
+     *   [1,8,4]   yes (8 > 7)     T       F       F      skipped
+     *   [1,7,5]   no              T       T       T      -> return true
+     *
+     *   triplets = [[3,4,5],[4,5,6]], target = [3,2,5]
+     *   [3,4,5]: 4 > 2, skip.  [4,5,6]: 4 > 3, skip.  nothing marked -> false
+     * TC: O(N), one pass over the triplets
+     * SC: O(1), three booleans
+     */
     public boolean mergeTriplets(int[][] triplets, int[] target) {
         // Flags to track if we found a valid triplet that can contribute
         // to matching each component of the target.
