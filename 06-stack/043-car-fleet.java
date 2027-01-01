@@ -1,18 +1,51 @@
+/*
+ * Car Fleet: cars drive on one lane towards `target`. A car can't pass the car ahead; when it
+ * catches up (also exactly at the target), they move on together at the slower speed, as one
+ * fleet. Return the number of fleets that arrive. All start positions are different.
+ * Example: target = 12, position = [10,8,0,5,3], speed = [2,4,1,1,3] -> 3
+ * n = position.length.
+ */
+// refer NEETCODE - good explanation, stack not reqd.
 class Solution {
-    // refer NEETCODE - good explanation, stack not reqd.
-    // BRUTE/BETTER/OPTIMAL
-    // T: O(nlogn); for sorting the array
-    // S: O(n); for storing `n` pairs
     /*
-     * 1. Imagine the problem in 2D - position and time.
-     * 2. equation -> `y = mx+c; y = target (position at t=t), m = speed, t = time, c = intial position at t=0`.
-     * 3. Plot the points and lines to see they intersect. 
-     * 4. Every intersection represents a fleet.
-     * 5. Intuition - if a car is closer to the target, and there is a car behind. Then, for them to be in one fleet, the car behind must move faster and when they meet they will move at speed of the car closer and in a single fleet.
-     * 6. So, we need a descending order of `position` and want to keep `position` and `speed` together in a pair because they are linked.
-     * 7. Everytime, a car takes time <= time taken by current car, then they move in same fleet. As per the question we only need count of the fleets.
-     * 8. We have to process it with the car nearest to target first as for that, we know it will meet and move together at a slower speed. But for cars far from target, we don't know which speed they will move it and hence, cannot calculate time.
-     * 9. Edge case: target = 10, position = [6,8], speed = [3,2].
+     * OPTIMAL - sort by start position, compare arrival times (the only approach here)
+     * Intuition:
+     *   1. Imagine the problem in 2D - position and time.
+     *   2. Equation: `y = mx + c`, where y = position at time x, m = speed, c = initial position
+     *      at time 0. A car reaches the target when y = target, at time (target - c) / m.
+     *   3. Plot the lines to see which of them intersect.
+     *   4. Two lines that meet at or before the target are one fleet from that point on.
+     *   5. If a car is closer to the target and there is a car behind it, then for them to be in
+     *      one fleet, the car behind must move faster. When they meet, they move on as a single
+     *      fleet at the speed of the car in front.
+     * Approach:
+     *   1. We need the cars in descending order of `position`, and we keep `position` and
+     *      `speed` together in a pair because they are linked.
+     *   2. Process the car nearest to the target first: nothing behind it can slow it down, so
+     *      its arrival time is known. For cars far from the target, we don't yet know if they
+     *      will be slowed down.
+     *   3. `prevTime` = arrival time of the fleet just ahead. `currTime` = time this car would
+     *      take alone.
+     *   4. If currTime <= prevTime, it catches that fleet and joins it. Else it starts a new
+     *      fleet. As per the question we only need the count of fleets, so no stack is needed.
+     * Dry run: target = 12, position = [10,8,0,5,3], speed = [2,4,1,1,3]
+     *   position   0        3     5        8     10    12 (target)
+     *   speed      1        3     1        4     2
+     *   sorted by position, descending: [10,2] [8,4] [5,1] [3,3] [0,1]
+     *   [pos,speed]  currTime            prevTime before   currTime > prevTime?     fleets
+     *   [10,2]       (12-10)/2 = 1.0     0.0               yes, new fleet           1
+     *   [8,4]        (12-8)/4  = 1.0     1.0               no, meets it at target   1
+     *   [5,1]        (12-5)/1  = 7.0     1.0               yes, new fleet           2
+     *   [3,3]        (12-3)/3  = 3.0     7.0               no, joins [5,1]          2
+     *   [0,1]        (12-0)/1  = 12.0    7.0               yes, new fleet           3
+     *   answer = 3
+     * Edge case: target = 10, position = [6,8], speed = [3,2] -> 2
+     *   [8,2] takes 1.0, [6,3] takes 4/3 = 1.33, which is longer, so there are 2 fleets.
+     *   The two lines do cross (at time 2, position 12), but that is past the target.
+     *   With integer division both times would be 1 and we would wrongly count 1 fleet.
+     * TC: O(n log n) for sorting, then one O(n) pass
+     * SC: O(n), `pairs` stores n pairs. Sorting objects (here int[]) uses TimSort, which can
+     *   take up to O(n) more.
      */
     public int carFleet(int target, int[] position, int[] speed) {
         int n = position.length;
