@@ -1,26 +1,22 @@
+/*
+ * Subsets: nums holds distinct numbers. Return all its subsets (any order is accepted).
+ * Example: nums = [1,2,3] -> [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+ * n = nums.length; `ans` = every finished subset; `ds` = the subset being built right now.
+ */
+// refer NEETCODE
 class Solution {
-    // refer NEETCODE
-    // BRUTE FORCE - RECURSION
-    // T: O(n * 2^n); 2^n subsets, and copying each one takes up to n
-    // S: O(n) extra for the recursion stack and `ds`; O(n * 2^n) including the output
     /*
-     * Example: nums = [1,2,3]
-     *   ->  [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]] (any order is accepted)
-     *
+     * BRUTE - recursion: pick or do not pick each number
      * Intuition:
-     * - Every number is either in a subset or not. Two choices per number -> 2^n subsets.
-     *
+     *   Every number is either in a subset or not. Two choices per number -> 2^n subsets.
      * Approach:
-     * - `i` is the index of the number we are deciding on.
-     * - `ds` stores the subset being built right now.
-     * - `ans` stores every finished subset.
-     * - Pick nums[i]: add it to `ds`, go to i + 1.
-     * - Remember to remove it from `ds` while backtracking. `ds` is shared by all calls,
-     *   so leaving nums[i] in it would carry it into the "not pick" subsets.
-     * - Not pick: go to i + 1 with `ds` unchanged.
-     * - i == n: all numbers are decided, so save a copy of `ds`.
-     *
-     * Dry run (each level decides one number, left = pick, right = not pick):
+     *   1. `i` is the index of the number we are deciding on.
+     *   2. Pick nums[i]: add it to `ds`, go to i + 1.
+     *   3. Remember to remove it from `ds` while backtracking. `ds` is shared by all calls,
+     *      so leaving nums[i] in it would carry it into the "not pick" subsets.
+     *   4. Not pick: go to i + 1 with `ds` unchanged.
+     *   5. i == n: all numbers are decided, so save a copy of `ds`.
+     * Dry run: nums = [1,2,3]   (each level decides one number, left = pick, right = not pick)
      *
      *                              []
      *   1?                 /                \
@@ -30,7 +26,10 @@ class Solution {
      *   3?        /   \     /   \      /   \    /  \
      *       [1,2,3] [1,2] [1,3] [1] [2,3] [2] [3]  []
      *
-     * The bottom row, left to right, is the order in which subsets are added to `ans`.
+     *   The bottom row, left to right, is the order in which subsets are added to `ans`:
+     *   [[1,2,3],[1,2],[1,3],[1],[2,3],[2],[3],[]]
+     * TC: O(n * 2^n), there are 2^n subsets and copying each one takes up to n
+     * SC: O(n) extra for the recursion stack and `ds`; O(n * 2^n) for the answer
      */
     public List<List<Integer>> subsets(int[] nums) {
         int n = nums.length;
@@ -56,35 +55,30 @@ class Solution {
     }
 }
 
+// refer STRIVER
 class Solution {
-    // refer STRIVER
-    // OPTIMAL - without the stack space
-    // T: O(n * 2^n); 2^n values of `i`, and n bits checked for each
-    // S: O(1) extra; O(n * 2^n) including the output
-    // BIT - MANIPULATION SOLUTION
     /*
-     * Example: nums = [1,2,3]  ->  [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
-     *
+     * OPTIMAL - bit manipulation, no recursion stack
      * Intuition:
-     * - "Pick or not pick" is one bit: 1 or 0. So each number from 0 to 2^n - 1
+     *   "Pick or not pick" is one bit: 1 or 0. So each number from 0 to 2^n - 1
      *   describes exactly one subset.
-     *
      * Approach:
-     * - `i` runs from 0 to (1 << n) - 1, i.e. 2^n values. Each `i` builds one subset.
-     * - `idx` is the position in nums, and also the bit of `i` being checked.
-     * - `bit` = (1 << idx) has only that one bit set.
-     * - (i & bit) > 0 means the bit is on, so add nums[idx] to `ds`.
-     *
-     * Dry run (rightmost bit is for nums[0] = 1):
-     *    i   bits   ds
-     *    0   000    []
-     *    1   001    [1]
-     *    2   010    [2]
-     *    3   011    [1,2]
-     *    4   100    [3]
-     *    5   101    [1,3]
-     *    6   110    [2,3]
-     *    7   111    [1,2,3]
+     *   1. `i` runs from 0 to (1 << n) - 1, i.e. 2^n values. Each `i` builds one subset.
+     *   2. `idx` is the position in nums, and also the bit of `i` being checked.
+     *   3. `bit` = (1 << idx) has only that one bit set.
+     *   4. (i & bit) > 0 means the bit is on, so add nums[idx] to `ds`.
+     * Dry run: nums = [1,2,3]   (the rightmost bit is for nums[0] = 1)
+     *   i   bits   i & 001   i & 010   i & 100   ds
+     *   0   000      off       off       off     []
+     *   1   001      on        off       off     [1]
+     *   2   010      off       on        off     [2]
+     *   3   011      on        on        off     [1,2]
+     *   4   100      off       off       on      [3]
+     *   5   101      on        off       on      [1,3]
+     *   6   110      off       on        on      [2,3]
+     *   7   111      on        on        on      [1,2,3]
+     * TC: O(n * 2^n), there are 2^n values of `i`, and n bits are checked for each
+     * SC: O(1) extra besides the answer, which takes O(n * 2^n)
      */
     public List<List<Integer>> subsets(int[] nums) {
         int n = nums.length;

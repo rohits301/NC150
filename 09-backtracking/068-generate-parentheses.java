@@ -1,19 +1,51 @@
+/*
+ * Generate Parentheses: return all well-formed strings made of n pairs of parentheses.
+ * Example: n = 3 -> ["((()))","(()())","(())()","()(())","()()()"]
+ */
+// refer NEETCODE
 class Solution {
-    // refer NEETCODE 
-    // T: O(4^n / sqrt(n)); number of valid strings is the Catalan number, each of length 2n
-    // S: O(n)
     /*
-     * To generate all parantheses - think Recursion
-     * particularly, backtracking as after going over one decision we come back and explore other options from the same node.
-     * Since, it is strings we are generating, we come back and remove the character we added, so deletion happens during backtracking.
-     * open = count of open parantheses
-     * closed = count of closed parantheses
-     * 3 conditions -
-     * 1) we always start with open parantheses, provided `open < n`.
-     * 2) can only start with closed parantheses if `closed < open`. Because, if start with close('('), it will be an unbalanced pair.
-     * 3) when open = close = n, we hit base case and stop.
-     * 
-     * Use a StringBuilder to manage append and delete in strings
+     * OPTIMAL - backtracking, only ever build valid prefixes
+     * Intuition: to generate all parentheses, think recursion, particularly backtracking, as
+     *   after going over one decision we come back and explore other options from the same node.
+     * Approach:
+     *   1. `open` = count of open parentheses, `closed` = count of closed parentheses.
+     *   2. We can add '(' provided `open < n`. So the string always starts with '('.
+     *   3. We can add ')' only if `closed < open`. Otherwise there is no '(' for it to close,
+     *      and the string can never become balanced.
+     *   4. When open = closed = n, we hit the base case and stop.
+     *   5. Use a StringBuilder (`sb`) to manage append and delete in strings. Since we are
+     *      generating strings, we come back and remove the character we added, so deletion
+     *      happens during backtracking.
+     * Dry run: n = 3   (each line is `sb`, then open,closed; '(' is tried before ')')
+     *
+     *   ""                     0,0
+     *   | (                    1,0
+     *   | | ((                 2,0
+     *   | | | (((              3,0
+     *   | | | | ((()           3,1
+     *   | | | | | ((())        3,2
+     *   | | | | | | ((()))     3,3  ADD
+     *   | | | (()              2,1
+     *   | | | | (()(           3,1
+     *   | | | | | (()()        3,2
+     *   | | | | | | (()())     3,3  ADD
+     *   | | | | (())           2,2
+     *   | | | | | (())(        3,2
+     *   | | | | | | (())()     3,3  ADD
+     *   | | ()                 1,1
+     *   | | | ()(              2,1
+     *   | | | | ()((           3,1
+     *   | | | | | ()(()        3,2
+     *   | | | | | | ()(())     3,3  ADD
+     *   | | | | ()()           2,2
+     *   | | | | | ()()(        3,2
+     *   | | | | | | ()()()     3,3  ADD
+     *
+     * TC: O(4^n / sqrt(n)). The number of valid strings is the nth Catalan number, about
+     *     4^n / (n * sqrt(n)), and each has length 2n. Building the prefixes is within the
+     *     same bound.
+     * SC: O(n) for `sb` and the recursion stack (depth 2n); O(4^n / sqrt(n)) for the answer
      */
     public List<String> generateParenthesis(int n) {
         List<String> res = new ArrayList<>();
