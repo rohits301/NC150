@@ -1,7 +1,43 @@
+/*
+ * Graph Valid Tree: do the n nodes (0..n-1) and the undirected edges form a tree, that is,
+ * connected and without a cycle?
+ * Example: n = 5, edges = [[0,1],[0,2],[0,3],[1,4]] -> true
+ * E = edges.length. `adj` is the adjacency list, `vis` marks the visited nodes.
+ */
 class Solution {
-    // refer NEETCODE and ChatGPT
-    // T: O(V+E)
-    // S: O(V+E)
+    // refer NEETCODE
+    /*
+     * OPTIMAL - check the edge count, then DFS
+     * Intuition: a tree on n nodes has exactly n - 1 edges. With that many edges, it is a tree
+     *   if the DFS finds no cycle and reaches every node.
+     * Approach:
+     *   1. If the number of edges is not n - 1, return false.
+     *   2. Build the adjacency list.
+     *   3. DFS from node 0, passing the parent, so that the edge we came by is not taken as a
+     *      cycle. Reaching a visited node any other way is a cycle.
+     *   4. Check that every node was visited.
+     * Dry run: n = 5, edges = [[0,1],[0,2],[0,3],[1,4]]
+     *        0
+     *      / | \
+     *     1  2  3
+     *     |
+     *     4
+     *   4 edges = n - 1
+     *   dfs(0, -1): dfs(1, 0): skip parent 0; dfs(4, 1): skip parent 1 -> no cycle
+     *               dfs(2, 0) -> no cycle
+     *               dfs(3, 0) -> no cycle
+     *   vis = [T,T,T,T,T] -> true
+     *
+     *   n - 1 edges with a cycle: n = 5, edges = [[0,1],[1,2],[2,0],[3,4]]
+     *     dfs(0, -1) -> dfs(1, 0) -> dfs(2, 1) -> dfs(0, 2): 0 is already visited
+     *     -> cycle, false
+     *
+     *   Cycle away from node 0: n = 4, edges = [[1,2],[2,3],[3,1]]
+     *     dfs(0, -1): node 0 has no edge -> no cycle found
+     *     vis = [T,F,F,F] -> not all visited, false
+     * TC: O(V + E), which is O(n) here because we only go on when E = n - 1
+     * SC: O(V + E) = O(n), adjacency list, `vis` and the recursion stack
+     */
     public boolean validTree(int n, int[][] edges) {
         // A valid tree must have exactly n-1 edges (otherwise, it's either disconnected or has cycles)
         if (edges.length != n - 1) {
