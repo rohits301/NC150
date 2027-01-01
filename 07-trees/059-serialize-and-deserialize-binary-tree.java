@@ -7,24 +7,53 @@
  *     TreeNode(int x) { val = x; }
  * }
  */
+/*
+ * Serialize and Deserialize Binary Tree: turn a tree into a string and build the same tree back.
+ * Example: root = [1,2,3,null,null,4,5]
+ * n = number of nodes, h = height of the tree (log n if balanced, n if skewed).
+ * Both approaches write values separated by "#", and "N" for a null child.
+ */
 public class Codec {
     // refer NEETCODE
-    // using Preorder traversal (intuitive)
-    // T: O(n);
-    // S: O(n); O(n) for values[] in deserialize and StringBuilder in serialize + O(h) for recursion stack space
     /*
-     * 1. Serialization and Deserialization can be done using any tree traversal, basically, it should be the same traversal.
-     * 2. Similar to Encode and Decode strings.
-     * 3. Serialization - we traverse in preorder, and append "N#" in the StringBuilder for null nodes and "<root.val>#" for other nodes.
-     * 4. Eg. [1#2#N#N#3#4#N#N#5#N#N#]
-     * 5. Deserialization - we split the serialized string on "#" as it is our delimiter.
-     * 6. after this we get String[] containing values and "N" denoting null nodes.
-     * 7. In JAVA, values are not passed by reference, so index will change state and i+1 in the parameter will not work.
-     * 8. Hence, we pass the index in an array to preserve its state.
-     * 9. Traverse the array and construct tree. For every node, create a new node with value from values[].
-     * 10. Return the root in the end.
-     * 11. Edge cases- the root in serialize is null, hence no serialization required.
-     * The string data in deserialization is empty, hence, the root is null.
+     * OPTIMAL - preorder traversal (intuitive)
+     * Intuition: preorder with the null children written out describes exactly one tree.
+     * Approach:
+     *   1. Serialization and deserialization must use the same traversal. Preorder or level order
+     *      with null markers work; inorder does not, because different trees give the same string.
+     *   2. Similar to Encode and Decode Strings.
+     *   3. Serialization: traverse in preorder and append "N#" to the StringBuilder for a null node
+     *      and "<root.val>#" for other nodes.
+     *   4. E.g. 1#2#N#N#3#4#N#N#5#N#N#
+     *   5. Deserialization: split the string on "#", our delimiter.
+     *   6. This gives a String[] containing values and "N" for null nodes.
+     *   7. Java passes an int by value, so passing `i + 1` as a parameter would not move the index
+     *      for the caller.
+     *   8. Hence, the index is passed in an array (`idx`) to preserve its state.
+     *   9. Walk the array and build the tree: for every value, create a node, then build its left and
+     *      right subtrees.
+     *  10. Return the root.
+     *  11. Edge cases: an empty tree serializes to "", and "" deserializes to null.
+     * Dry run: root = [1,2,3,null,null,4,5]
+     *        1
+     *       / \
+     *      2   3
+     *         / \
+     *        4   5
+     *   serialize:
+     *     node 1 "1#", node 2 "2#", its children "N#N#", node 3 "3#",
+     *     node 4 "4#N#N#", node 5 "5#N#N#"
+     *     data = "1#2#N#N#3#4#N#N#5#N#N#"
+     *   deserialize: values = [1,2,N,N,3,4,N,N,5,N,N]   (split drops the empty piece at the end)
+     *     idx:             0  1  2  3  4  5  6  7  8  9  10
+     *     idx 0: node 1, build its left
+     *       idx 1: node 2;  idx 2: N -> 2.left;  idx 3: N -> 2.right
+     *     then 1.right
+     *       idx 4: node 3
+     *         idx 5: node 4;  idx 6, 7: N, N
+     *         idx 8: node 5;  idx 9, 10: N, N
+     * TC: O(n) for each direction; there are 2n + 1 tokens and each one is short
+     * SC: O(n), the string/StringBuilder and values[] are O(n), plus O(h) recursion stack
      */
     // Encodes a tree to a single string.
     public String serialize(TreeNode root) {
@@ -77,8 +106,39 @@ public class Codec {
 
 public class Codec {
     // refer STRIVER
-    // Using Level Order Traversal
-    // T: O(n), S: O(n)
+    /*
+     * OPTIMAL - level order traversal
+     * Intuition: write the tree level by level, then rebuild it in the same order with a queue.
+     * Approach:
+     *   1. Serialize with BFS. A removed null writes "N#" and adds nothing. A node writes its value
+     *      and offers both children, even if they are null (LinkedList accepts null elements,
+     *      ArrayDeque does not).
+     *   2. Delete the extra "#" at the end.
+     *   3. Deserialize: the first value is the root. Then remove one parent at a time from the queue
+     *      and give it the next two values as its left and right child. Every new node joins the queue.
+     * Dry run: root = [1,2,3,null,null,4,5]
+     *        1
+     *       / \
+     *      2   3
+     *         / \
+     *        4   5
+     *   serialize:
+     *     queue at start of level | written
+     *     [1]                     | 1
+     *     [2,3]                   | 2 3
+     *     [N,N,4,5]               | N N 4 5
+     *     [N,N,N,N]               | N N N N
+     *     data = "1#2#3#N#N#4#5#N#N#N#N"
+     *   deserialize: values = [1,2,3,N,N,4,5,N,N,N,N], root = 1, queue = [1]
+     *     i      | parent | left | right | queue after
+     *     1, 2   |   1    |  2   |   3   | [2,3]
+     *     3, 4   |   2    | null | null  | [3]
+     *     5, 6   |   3    |  4   |   5   | [4,5]
+     *     7, 8   |   4    | null | null  | [5]
+     *     9, 10  |   5    | null | null  | []
+     * TC: O(n) for each direction, every node and null child is handled once
+     * SC: O(n), the queue, values[] and the string
+     */
     // Encodes a tree to a single string.
     public String serialize(TreeNode root) {
         if (root == null) {
