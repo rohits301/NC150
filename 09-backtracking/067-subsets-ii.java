@@ -1,16 +1,42 @@
+/*
+ * Subsets II: nums may contain duplicates. Return all subsets without repeating a subset.
+ * Example: nums = [1,2,2] -> [[],[1],[1,2],[1,2,2],[2],[2,2]]
+ * n = nums.length; `ds` = the subset being built; `ans` = subsets found.
+ * Both solutions sort `nums`, so the caller's array is reordered.
+ */
+// refer STRIVER - Subset Sum II
 class Solution {
-    // refer STRIVER - Subset Sum II
-    // BRUTE FORCE 
-    // T: O(n * 2^n); nlogn for Array sorting, set keeps the order, so O(n * 2^n) for set as it contains all subsets
-    // S: O(n * 2^n); n for data structure and n for stack space
-    /* 
-     * Approach - 
-     * 1. Building upon the Subset-I recursion
-     * 2. To avoid duplicates leading to repitition in subsets, we use Set to store the subsets
-     * This is then converted to List<List<Integer>> 
-     * 3. But, this is not enough, after this as well, a problem we face is - 
-     * the subsets are unique but they also need to be ordered
-     * hence, we sort the input array beforehand.
+    /*
+     * BRUTE - pick or not pick, and a HashSet to drop duplicates
+     * Intuition: building upon the Subsets recursion.
+     * Approach:
+     *   1. To avoid duplicates leading to repetition in subsets, we use a Set to store the
+     *      subsets. This is then converted to List<List<Integer>>.
+     *   2. But this is not enough. [1,2] and [2,1] are the same subset, yet they are different
+     *      lists, so the numbers inside a subset also need to be in a fixed order.
+     *      Hence, we sort the input array beforehand.
+     * Dry run: nums = [1,2,2]
+     *   Each line is one call: index i and `ds`. Pick branch first, then not pick.
+     *
+     *   i=0 []
+     *   | i=1 [1]
+     *   | | i=2 [1,2]
+     *   | | | i=3 [1,2,2]    ADD
+     *   | | | i=3 [1,2]      ADD
+     *   | | i=2 [1]
+     *   | | | i=3 [1,2]      already in set
+     *   | | | i=3 [1]        ADD
+     *   | i=1 []
+     *   | | i=2 [2]
+     *   | | | i=3 [2,2]      ADD
+     *   | | | i=3 [2]        ADD
+     *   | | i=2 []
+     *   | | | i=3 [2]        already in set
+     *   | | | i=3 []         ADD
+     *   The set holds 6 subsets. A HashSet has no fixed order, so the order of `ans` can differ.
+     * TC: O(n * 2^n) on average: 2^n leaves, each copies and hashes a subset of up to n
+     *     numbers. Sorting, O(n log n), is smaller.
+     * SC: O(n) auxiliary for `ds` and the recursion stack; O(n * 2^n) for the set and answer
      */
     public List<List<Integer>> subsetsWithDup(int[] nums) {
         Arrays.sort(nums);
@@ -35,28 +61,43 @@ class Solution {
     }
 }
 
+// refer STRIVER - Subset Sum II
 class Solution {
-    // refer STRIVER - Subset Sum II
-    // OPTIMAL
-    // T: O(n * 2^n); O(nlogn) for sorting + O(2^n) subsets * O(n) to copy each subset to ans list
-    // S: O(k * 2^n); O(2^n) subsets * O(k) avg. length of each subset + O(n) - auxiallary space 
     /*
-     * APPROACH - 
-     * 1. Since there are duplicates, we sort the array first to get all duplicates adjacent to each other.
-     * 2. A Duplicate is considering the same element again at the same level.
-     * 3. To avoid this, we have to skip duplicates, so at every level, except the first element,
-     * if there is any other occurence of that element on the same level, we skip it.
-     * 4. Logic in code: if `j>i`, that is, this is not the first element in this recursion call
-     * and it is a duplicate, that is, `nums[j] == nums[j-1]` -> continue;
-     * 5. In case of subsets, the answer is generated in every dfs call.
-     * i.e., every invocation is a valid subset.
-     * Hence, we add `ds` to `ans` to every time when we enter the `dfs()`.
-     * 6. In the recursion tree, at level 0 - the starting, we have 0-length subsets
-     * at level = 1, we have 1-length subsets
-     * at level = 2, we have 2-length subsets and so on.
-     * 7. So, the reason for skipping at same level is that at same level, the state of the data structure is same, 
-     * hence, the states/decision that branch out of this are also going to look alike. Therefore, to avoid that, we skip.
-     * 8. We do not need a base case, because, we are looping in the array, so array index will stop if index is out of bounds.
+     * OPTIMAL - skip duplicates at each level, no set needed
+     * Intuition: a duplicate is considering the same value again at the same level.
+     * Approach:
+     *   1. Since there are duplicates, we sort the array first to get all duplicates adjacent
+     *      to each other.
+     *   2. At every level, if there is another occurrence of an element already tried on that
+     *      level, we skip it.
+     *   3. Logic in code: if `i > start`, that is, this is not the first element in this
+     *      recursion call, and it is a duplicate, that is, `nums[i] == nums[i-1]` -> continue.
+     *   4. In case of subsets, the answer is generated in every dfs call, i.e., every invocation
+     *      is a valid subset. Hence, we add `ds` to `ans` every time we enter `dfs()`.
+     *   5. In the recursion tree, at level 0, the start, we have 0-length subsets,
+     *      at level 1 we have 1-length subsets, at level 2 we have 2-length subsets, and so on.
+     *   6. The reason for skipping at the same level is that the state of `ds` is the same
+     *      there, hence the decisions that branch out of an equal value are also going to look
+     *      alike. Therefore, to avoid that, we skip.
+     *   7. We do not need a base case, because we loop over the array: when `start` is n, the
+     *      loop does not run.
+     * Dry run: nums = [1,2,2]   (indices 0,1,2)
+     *
+     *   []                                  ADD   (start=0)
+     *   | i=0 -> [1]                        ADD   (start=1)
+     *   | | i=1 -> [1,2]                    ADD   (start=2)
+     *   | | | i=2 -> [1,2,2]                ADD   (start=3)
+     *   | | i=2: i > start=1 and nums[2] == nums[1] -> skip
+     *   | i=1 -> [2]                        ADD   (start=2)
+     *   | | i=2 -> [2,2]                    ADD   (i == start, so not skipped)
+     *   | i=2: i > start=0 and nums[2] == nums[1] -> skip
+     *   ans = [[],[1],[1,2],[1,2,2],[2],[2,2]]
+     *
+     * TC: O(n * 2^n) in the worst case (all distinct): O(n log n) for sorting + O(2^n) subsets
+     *     with O(n) to copy each one to `ans`
+     * SC: O(n) auxiliary for `ds` and the recursion stack;
+     *     O(k * 2^n) for the answer (k = average subset length, at most n)
      */
     public List<List<Integer>> subsetsWithDup(int[] nums) {
         Arrays.sort(nums);
