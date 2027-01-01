@@ -1,19 +1,37 @@
+/*
+ * Longest Increasing Subsequence: return the length of the longest strictly increasing
+ * subsequence. A subsequence keeps the order but may skip elements.
+ * Example: nums = [2,5,3,4] -> 3 ([2,3,4])
+ * n = nums.length.
+ * idx = element being decided; prevIdx = index of the last element taken, -1 if none yet.
+ * "Take" is allowed only if prevIdx == -1 or nums[idx] > nums[prevIdx].
+ * In the dp tables prevIdx is stored at column prevIdx + 1, as there is no index -1.
+ */
 class Solution {
-    // refer STRIVER
-    // BRUTE FORCE
-    // RECURSION
-    // T: O(2^n); going through all possible subsequences
-    // S: O(n); stack space
     /*
+     * BRUTE - recursion
+     * refer STRIVER
+     * Intuition: every element is either in the subsequence or not, so try both.
      * Approach:
-     * 1. We use a recursive function `dfs` that takes the current index `idx` and the previous index `prevIdx` of the last included element in the subsequence.
-     * 2. At each step, we have two choices: either include the current element in the subsequence (if it is greater than the last included element) or skip it.
-     * 3. Take or Not Take:
-     * - Not Take: We simply move to the next index without changing `prevIdx`.
-     * - Take: We include the current element in the subsequence (if valid) and move to the next index, updating `prevIdx` to the current index.
-     * 4. We return the maximum length obtained from both choices.
-     * 5. The base case is when we reach the end of the array, at which point we return 0.
-     * 6. The main function initializes the recursion with the first index and a previous index of -1 (indicating no previous element).
+     *   1. `dfs` takes the current index `idx` and the index `prevIdx` of the last included element.
+     *   2. Not take: move to the next index without changing `prevIdx`.
+     *   3. Take (if valid): count 1, move to the next index and set `prevIdx` to the current index.
+     *   4. Return the larger of the two.
+     *   5. Base case: at the end of the array, return 0.
+     *   6. Start with index 0 and prevIdx = -1 (no previous element).
+     * Dry run: nums = [2,5,3,4]   (d(idx, prevIdx); the number after "=" is what it returns)
+     *   d(0,-1) = 3
+     *   |-- skip 2: d(1,-1) = 2
+     *   |   |-- skip 5: d(2,-1) = 2          (3, 4)
+     *   |   `-- take 5: 1 + d(2,1) = 1       (nothing after 5 is larger)
+     *   `-- take 2: 1 + d(1,0) = 1 + 2 = 3
+     *       |-- skip 5: d(2,0) = 2
+     *       |   |-- skip 3: d(3,0) = 1       (4)
+     *       |   `-- take 3: 1 + d(3,2) = 2   (3, 4)
+     *       `-- take 5: 1 + d(2,1) = 1
+     *   answer = 3
+     * TC: O(2^n), going through all possible subsequences
+     * SC: O(n), recursion stack
      */
     public int lengthOfLIS(int[] nums) {
         return dfs(nums, 0, -1);
@@ -36,19 +54,28 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER
-    // BETTER
-    // TOP-DOWN (MEMOIZATION)
-    // T: O(n^2);
-    // S: O(n^2) + O(n); dp size + stack space
     /*
+     * BETTER - memoization (top-down)
+     * refer STRIVER
+     * Intuition: the result depends only on (idx, prevIdx), and the same pair is reached many
+     *   times, so save it.
      * Approach:
-     * 1. Memoize the recursive function.
-     * 2. Create a 2D dp array where dp[i][j] represents the length of the longest increasing subsequence starting from index i with the previous index j.
-     * 3. Initialize the dp array with -1 to indicate uncomputed states.
-     * 4. Since, we cannot have negative indices in the array, we shift the previous index by 1 (i.e., prevIdx -> prevIdx + 1).
-     * 5. The rest of the logic remains the same as in the recursive approach, but we store and 
-     * reuse results from the dp array to avoid redundant calculations.
+     *   1. Memoize the recursive function.
+     *   2. dp[idx][prevIdx + 1] = length of the longest increasing subsequence that can be built
+     *      from index idx onwards when the last element taken is at prevIdx.
+     *   3. Initialize dp with -1 for states not computed yet.
+     * Dry run: nums = [2,5,3,4]
+     *   Same calls as the brute force. When a pair is asked for again it is read from dp:
+     *     d(2,1) is first computed under "take 5" with nothing taken before, and stored as 0
+     *     d(2,1) under "take 5" after 2 is then read from dp
+     *   stored values (idx, prevIdx -> result):
+     *     (3,2)=1  (3,1)=0  (3,0)=1  (3,-1)=1
+     *     (2,1)=0  (2,0)=2  (2,-1)=2
+     *     (1,0)=2  (1,-1)=2
+     *     (0,-1)=3
+     *   answer = 3
+     * TC: O(n^2), about n * (n + 1) states, constant work each
+     * SC: O(n^2) + O(n), dp table + recursion stack
      */
     public int lengthOfLIS(int[] nums) {
         int n = nums.length;
@@ -80,26 +107,40 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER
-    // BETTER
-    // BOTTOM-UP TABULATION
-    // T: O(n^2);
-    // S: O(n^2); dp size
     /*
+     * BETTER - bottom-up tabulation
+     * refer STRIVER
+     * Intuition: row idx of the table uses only row idx + 1, so fill it from the last index.
      * Approach:
-     * 1. Same as memoization, we need two variables to define a state => 2D dp[][]
-     * 2. Since we cannot have negative indices in the array, we shift the previous index by 1 (i.e., prevIdx -> prevIdx + 1).
-     * 3. dp[i][prevIdx+1] represents the length of the longest increasing subsequence starting from index i with the previous index prevIdx.
-     * 4. We fill the dp table in a bottom-up manner, starting from the end of the array and moving to the beginning.
-     * 5. The outer loop iterates over the indices of the array in reverse order
-     *   (from n-1 to 0), and the inner loop iterates over the possible previous indices (from i-1 to -1).
-     * 6. The answer will be found in dp[0][0] which corresponds to starting at index 0 with no previous element.
+     *   1. Same states as memoization: two variables define a state, so dp is 2D.
+     *   2. dp[i][prevIdx + 1] = length of the longest increasing subsequence from index i onwards
+     *      with previous index prevIdx. Row n is all 0.
+     *   3. Outer loop: i from n-1 down to 0. Inner loop: prevIdx from i-1 down to -1.
+     *   4. The answer is dp[0][0]: start at index 0 with no previous element.
+     * Dry run: nums = [2,5,3,4]   (columns are prevIdx -1, 0, 1, 2; "_" = never used)
+     *   i=4: nothing left, all 0
+     *   i=3 (value 4): prev=2 (3): take 1   prev=1 (5): 0   prev=0 (2): take 1   prev=-1: take 1
+     *   i=2 (value 3): prev=1 (5): 0
+     *                  prev=0 (2): max(skip 1, take 1 + dp[3][3] = 2) = 2
+     *                  prev=-1:    max(skip 1, take 2) = 2
+     *   i=1 (value 5): prev=0 (2): max(skip 2, take 1 + dp[2][2] = 1) = 2
+     *                  prev=-1:    max(skip 2, take 1) = 2
+     *   i=0 (value 2): prev=-1:    max(skip 2, take 1 + dp[1][1] = 3) = 3
+     *   table:      -1  0  1  2
+     *         i=0    3  _  _  _
+     *         i=1    2  2  _  _
+     *         i=2    2  2  0  _
+     *         i=3    1  1  0  1
+     *         i=4    0  0  0  0
+     *   answer = dp[0][0] = 3
+     * TC: O(n^2), two nested loops
+     * SC: O(n^2), dp table
      */
     public int lengthOfLIS(int[] nums) {
         int n = nums.length;
         int[][] dp = new int[n + 1][n + 1];
 
-        // by defn. prevIdx = idx - 1
+        // prevIdx is any index before i, or -1 (nothing taken yet)
         // so, loops are ->
         // i -> n-1 to 0
         // prevIdx -> i - 1 -> -1
@@ -120,33 +161,34 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER
-    // BETTER
-    // BOTTOM-UP TABULATION - SPACE OPTIMISED
-    // T: O(n^2);
-    // S: O(n); dp size
     /*
+     * BETTER - tabulation with two rows (space optimised)
+     * refer STRIVER
+     * Intuition: row i needs only row i + 1, so two 1D arrays are enough.
      * Approach:
-     * 1. We can optimize the space used in the bottom-up tabulation approach.
-     * 2. Instead of maintaining a full 2D dp array, we can use two 1D arrays: `curr` and `next`.
-     * 3. `next` represents the results for the next index (i+1), and `curr` represents the results for the current index (i).
-     * 4. After processing each index, we update `next` to be `curr` for the next iteration.
-     * 5. This reduces the space complexity from O(n^2) to O(n).
-    */
+     *   1. `next` holds the results for index i+1 and `curr` the results for index i.
+     *   2. Both use column prevIdx + 1, as in the 2D table.
+     *   3. After each index, swap the two arrays, so `next` holds the row just filled.
+     *   4. This reduces the space from O(n^2) to O(n).
+     * Dry run: nums = [2,5,3,4]   (columns are prevIdx -1, 0, 1, 2, 3; shown is `next` after the
+     *   swap, and entries past the columns just filled are old and never read)
+     *   start:                 next = [0,0,0,0,0]
+     *   i=3: fills columns 0..3, next = [1,1,0,1,0]
+     *   i=2: fills columns 0..2, next = [2,2,0,0,0]
+     *   i=1: fills columns 0..1, next = [2,2,0,1,0]
+     *   i=0: fills column 0,     next = [3,2,0,0,0]
+     *   answer = next[0] = 3
+     * TC: O(n^2), two nested loops
+     * SC: O(n), two arrays of size n + 1
+     */
     public int lengthOfLIS(int[] nums) {
-        // APPROACH -
-        // we need two variables to define a state => 2D dp[][]
-        // since we cannot have -ve indices in array
-        // shift the index to right
-        // => prevIdx -> prevIdx + 1
-
-        // dp[i][prevIdx+1] -> LIS till i, prevIdx
+        // next[prevIdx+1] -> dp[i+1][prevIdx+1], curr[prevIdx+1] -> dp[i][prevIdx+1]
 
         int n = nums.length;
         int[] curr = new int[n + 1];
         int[] next = new int[n + 1];
 
-        // by defn. prevIdx = idx - 1
+        // prevIdx is any index before i, or -1 (nothing taken yet)
         // so, loops are ->
         // i -> n-1 to 0
         // prevIdx -> i - 1 -> -1
@@ -170,22 +212,39 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER
-    // T: O(n log n) - due to binary search in lowerBound
-    // S: O(n) - for the temp list storing LIS sequence
-    // the LIS sequence stored is just a sorted sequence, it is not the correct LIS sequence
     /*
+     * OPTIMAL - binary search on the smallest tails
+     * refer STRIVER
+     * Intuition: keep, for every length, the smallest element that an increasing subsequence of
+     *   that length can end with. A smaller end gives the best chance of extending it later.
      * Approach:
-     * 1. We maintain a list `temp` that will store the smallest possible end elements of increasing subsequences of different lengths.
-     * 2. We iterate through each number in the input array `nums`.
-     * 3. If the current number is greater than the last element in `temp`, it means we can extend the longest increasing subsequence found so far, so we append it to `temp`.
-     * 4. If the current number is not greater, we find the position in `temp` where this number can replace an existing element to maintain the smallest possible end element for subsequences of that length. This is done using a binary search (lower bound).
-     * 5. The length of the `temp` list at the end of the iteration gives the length of the longest increasing subsequence.
-     * 6. Note that the actual elements in `temp` do not represent the longest increasing subsequence from the original array, but the length of `temp` is correct.
-     * 7. The `lowerBound` function is a helper function that performs a binary search to find the first index in `temp` where the element is greater than or equal to the given number.
-     * 
-     * Intuition:
-     * The idea is to keep track of the smallest tail for all increasing subsequences with different lengths. By doing this, we ensure that we have the best chance of extending these subsequences as we encounter new elements in the array.
+     *   1. `temp` holds those smallest end elements; temp[len - 1] is for length len.
+     *   2. Start with nums[0].
+     *   3. If the current number is greater than the last element of `temp`, it extends the longest
+     *      subsequence found so far, so append it.
+     *   4. Otherwise, use binary search (lower bound) to find the first element >= the number and
+     *      replace it.
+     *   5. The size of `temp` (`count`) is the length of the LIS.
+     *   Note: `temp` is just a sorted sequence, it is not necessarily the actual subsequence. Only
+     *   its length is correct.
+     * Dry run 1: nums = [10,9,2,5,3,7,101,18]
+     *   start:      temp = [10]                       count 1
+     *   9:   replace index 0        temp = [9]
+     *   2:   replace index 0        temp = [2]
+     *   5:   5 > 2, append          temp = [2,5]          count 2
+     *   3:   replace index 1        temp = [2,3]
+     *   7:   7 > 3, append          temp = [2,3,7]        count 3
+     *   101: append                 temp = [2,3,7,101]    count 4
+     *   18:  lowerBound: lo=0, hi=3, mid=1: 3 < 18  -> lo=2
+     *                    lo=2, hi=3, mid=2: 7 < 18  -> lo=3
+     *                    lo=3, hi=3, mid=3: 101 >= 18 -> ans=3, hi=2, stop
+     *        replace index 3        temp = [2,3,7,18]
+     *   answer = 4
+     * Dry run 2: nums = [3,4,1]
+     *   [3] -> [3,4] -> [1,4]. The length 2 is right (3,4), but [1,4] is not a subsequence of
+     *   nums, because 1 comes after 4.
+     * TC: O(n log n), one binary search per element
+     * SC: O(n), the temp list
      */
     public int lengthOfLIS(int[] nums) {
         // List to store the smallest possible end elements of increasing subsequences
@@ -202,7 +261,7 @@ class Solution {
                 // If nums[i] can replace an element in temp
                 // Find the first index where temp[idx] >= nums[i] (lower bound)
                 int lb = lowerBound(temp, nums[i]);
-                temp.set(lb, nums[i]);  // Replace it to maintain the smallest possible LIS
+                temp.set(lb, nums[i]);  // Replace it to keep the smallest possible tail
             }
         }
         return count; // Length of temp is the length of LIS
