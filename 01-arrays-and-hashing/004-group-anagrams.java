@@ -1,54 +1,54 @@
+/*
+ * Group Anagrams: put strings that are anagrams of each other into the same list.
+ * Example: ["eat","tea","tan","ate","nat","bat"] -> [[eat,tea,ate], [tan,nat], [bat]]
+ * n = strs.length, m = length of the longest string
+ * `map` stores key -> strings sharing that key. Anagrams must produce the same key.
+ * Strings contain only lowercase English letters.
+ */
+// refer NEETCODE
 class Solution {
-    // BRTUE/BETTER
-    // refer NEETCODE
-    // T: O(n * m log m), n = strs.length, m = avg. length of strs[i]
-    // S : O(m * n)
-    /**
-     * Approach 1: Sorting
-     * 1. The basic approach to determine anagram is to compare the sorted order of two strings.
-     * 2. If it matches -> anagrams, else -> no.
-     * 3. Similarly, here, we sort every string. 
-     * 4. Since, the sorted string is unique, hence, it can be used as a key in Hashmap.
-     * 5. We need a map to store anagrams corresponding to each string.
-     * 6. So, we construct a `Hashmap(String, List<String>)` with sorted string as key and add the current string into the ArrayList.
-     * Eg. str = "nat", keyStr = "ant", (key, value) -> ("ant", ["nat"])
-     * 7. In the end, construct arraylist from map values as `map.values()`. This returns us the arraylist of anagrams.
-     * NOTE: `putIfAbsent()` -> Puts the key-value pair into the map only if the key is not already present or is present but mapped to null.
+    /*
+     * BETTER - sorted string as key
+     * Intuition: anagrams look identical once sorted.
+     * Approach: sort each string, use the result as its key, add the string to that group.
+     * Dry run:
+     *   "eat" -> "aet": {aet:[eat]}
+     *   "tea" -> "aet": {aet:[eat,tea]}
+     *   "tan" -> "ant": {aet:[eat,tea], ant:[tan]}
+     *   ... and so on; the map values are the answer.
+     * TC: O(n * m log m)
+     * SC: O(n * m)
      */
     public List<List<String>> groupAnagrams(String[] strs) {
         HashMap<String, List<String>> map = new HashMap<>();
 
         for (String s : strs) {
-            //sorting the individual string from strs array to get unique key
             char[] arr = s.toCharArray();
             Arrays.sort(arr); 
             String keyStr = new String(arr);
 
-            //For each key, create a new arraylist if it is absent and add string corresponding to key
             map.putIfAbsent(keyStr, new ArrayList<>());
             map.get(keyStr).add(s);
         }
-        // map.values() returns a collection, so we use constructor of ArrayList class in Java to create AL with elements in the collection
         return new ArrayList<>(map.values());
     }
 }
 
 class Solution {
-    // OPTIMAL
-    // T: O(n * m), n = strs.length, m = avg. length of strs[i] 
-    // S : O(n * m), since all strings are stored in map, so `n` strings of `m` length 
-    /**
-     * Detailed complexity analysis -> 
-     * T: O(N * M) where N = number of strings, M = max length of a string
-     * K = 26 (alphabet size)
-     * Inner loop: O(M) for counting + O(K) for key building + O(K) for map operations = O(M+K)
-     * Total: O(N * (M+K)) = O(N*M) since K is constant.
-     * S: O(N * M + N * K) = O(N*M) - For storing the result lists (N*M chars) and map keys (N*K max)
-     */
-    /**
-     * Approach 2: Frequency Array
-     * SAME APPROACH AS ABOVE
-     * ONLY CHANGE: instead of sorting, use frequency array of size=26.
+    /*
+     * OPTIMAL - letter counts as key
+     * Intuition: anagrams have the same count of every letter, so no sorting is needed.
+     * Approach:
+     *   1. `frequencyArr[0..25]` counts the letters a..z of one string.
+     *   2. Turn the 26 counts into a String key. `new String(arr)` uses the contents;
+     *      `arr.toString()` would give an object id such as [C@1b6d.
+     *   3. Add the string to the group for that key.
+     * Dry run:
+     *   "eat" -> counts a=1, e=1, t=1 -> new group
+     *   "tea" -> same counts          -> same group
+     *   "tan" -> a=1, n=1, t=1        -> new group
+     * TC: O(n * (m + 26))
+     * SC: O(n * (m + 26)) for the strings and keys
      */
     public List<List<String>> groupAnagrams(String[] strs) {
         if(strs == null || strs.length == 0){
@@ -62,7 +62,6 @@ class Solution {
                 frequencyArr[str.charAt(i) - 'a']++;
             }
             
-            // cannot use `.toString()` because `char[].toString()` calls `Object.toString()`, which returns a memory address-like format ([C@hashcode])
             String key = new String(frequencyArr);             
             List<String> temp = map.getOrDefault(key, new ArrayList<String>());
             temp.add(str);

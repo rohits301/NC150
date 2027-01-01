@@ -1,12 +1,19 @@
+/*
+ * Top K Frequent Elements: return the k values that appear most often, in any order.
+ * Example: nums = [1,1,1,2,2,3], k = 2 -> [1,2]
+ * n = nums.length, u = number of distinct values (u <= n)
+ * Every approach first builds `map`: value -> how often it appears, here {1:3, 2:2, 3:1}.
+ */
 class Solution {
-    // BRUTE FORCE
-    // T: O(k*n), S: O(n)
     /*
-     * Approach and Intuition:
-     * 1. Use a HashMap to count the frequency of each element in the array.
-     * 2. Iterate over the HashMap 'K' times to find the top K elements.
-     * 3. After each iteration, remove the maximum frequency element from the HashMap.
-     * 4. This way, in the subsequent iterations, we can find the next maximum frequency element.
+     * BRUTE - repeated maximum
+     * Intuition: pick the most frequent value, remove it, and repeat k times.
+     * Approach: each round scans `map` for the largest count (`maxVal`) and its value (`maxKey`).
+     * Dry run:
+     *   round 1: max is value 1 (3 times) -> take it, remove it
+     *   round 2: max is value 2 (2 times) -> take it -> [1,2]
+     * TC: O(n + k * u)
+     * SC: O(u + k)
      */
     public int[] topKFrequent(int[] nums, int k) {
         HashMap<Integer, Integer> map = new HashMap<>();
@@ -34,10 +41,14 @@ class Solution {
 }
 
 class Solution {
-    // BETTER
-    // HARD TO REMEMBER AND A BIT UNUSUAL
-    // IGNORE
-    // T: O(n logn), S: O(n)
+    /*
+     * BETTER - sort by count (not a priority for interview revision)
+     * Intuition: once sorted by count, the first k entries are the answer.
+     * Approach: copy the map entries to `entryList`, sort by count descending, take k.
+     * Dry run: entryList sorted = [(1,3), (2,2), (3,1)] -> first 2 values -> [1,2]
+     * TC: O(n + u log u)
+     * SC: O(u + k)
+     */
     public int[] topKFrequent(int[] nums, int k) {
         int[] ans = new int[k];
 
@@ -46,10 +57,8 @@ class Solution {
             map.put(num, map.getOrDefault(num, 0) + 1);
         }
 
-        // Convert map to list of entries
         List<Map.Entry<Integer, Integer>> entryList = new ArrayList<>(map.entrySet());
 
-        // Sort entries based on frequency in descending order
         entryList.sort((e1, e2) -> e2.getValue().compareTo(e1.getValue()));
 
         for (int i = 0; i < k; i++) {
@@ -62,71 +71,37 @@ class Solution {
 
 class Solution {
     // refer Aditya Verma
-    // BETTER
-    // T: O(n * log k), S: O(n + k)
-    /**
-     * Approach: Min Heap (Priority Queue)
-     * 
-     * 1. Build a frequency map  
-     *    - Example:  
-     *      Input: [10, 20, 20, 20, 20, 20, 30, 30, 10, 20, 30]  
-     *      Frequency Map: {10 -> 2, 20 -> 6, 30 -> 3}  
-     *
-     * 2. Use a Min Heap (PriorityQueue) to store the top K elements  
-     *    - The heap stores numbers sorted by their frequency in ascending order.  
-     *    - The heap only keeps k elements, removing the least frequent ones as new elements are added.  
-     *    - Example:  
-     *      - Insert 10 (freq: 2) → heap: [10]  
-     *      - Insert 20 (freq: 6) → heap: [10, 20]  
-     *      - Insert 30 (freq: 3) → heap: [10, 30] (removes 10, since freq 2 < freq 3)  
-     *
-     * 3. Extract the top K elements from the heap  
-     *    - Since the heap stores only k elements, the top K frequent numbers are extracted.  
-     *
-     * Time Complexity Analysis:  
-     * - Building frequency map → O(n), where n is the number of elements in nums.  
-     * - Adding elements to Min Heap → O(n log k):  
-     *   - Each insertion in a heap takes O(log k).  
-     *   - Since we insert n elements into the heap (removing when size > k), it results in O(n log k).  
-     * - Extracting elements from the heap → O(k log k):  
-     *   - Extracting k elements takes O(k log k).  
-     * - Overall Complexity → O(n log k).  
-     *
-     * Space Complexity Analysis:  
-     * - HashMap stores frequencies → O(n).  
-     * - Min Heap stores k elements → O(k).  
-     * - Output array stores k elements → O(k).  
-     * - Overall Complexity → O(n + k).  
-     * 
-     * offer(E e) vs add(E e)
-     * - Use offer() as it doesn't throw an exception and instead returns false when the queue is full.
-     * - add() throws an IllegalStateException if the queue has a capacity limit and is full.
-     *
-     * poll() vs remove()
-     * - Use poll() as it doesn't throw an exception when the queue is empty. It returns null instead.
-     * - remove() throws a NoSuchElementException if the queue is empty.
+    /*
+     * BETTER - min heap of size k
+     * Intuition: keep only the k best so far; the weakest of them is the one to drop.
+     * Approach:
+     *   1. `minHeap` holds values, ordered so the lowest count is on top.
+     *   2. Add each distinct value; if the size goes above k, remove the top.
+     *   3. The k values left are the answer.
+     * Dry run (heap listed lowest count first):
+     *   add 1 -> [1]
+     *   add 2 -> [2,1]
+     *   add 3 -> [3,2,1], size > 2, remove 3 -> [2,1]
+     *   result = [2,1]
+     * TC: O(n + u log k)
+     * SC: O(u + k)
      */
-
     public int[] topKFrequent(int[] nums, int k) {
         Map<Integer, Integer> map = new HashMap<>();
 
-        // Step 1: Build the frequency map
         for (int num : nums) {
             map.put(num, map.getOrDefault(num, 0) + 1);
         }
 
-        // Step 2: Min Heap to store top k frequent elements
         PriorityQueue<Integer> minHeap = new PriorityQueue<>((a, b) -> map.get(a) - map.get(b));
 
-        // Step 3: Add elements to the heap
         for (int key : map.keySet()) {
             minHeap.offer(key);
             if (minHeap.size() > k) {
-                minHeap.poll(); // Remove the element with the lowest frequency
+                minHeap.poll();
             }
         }
 
-        // Step 4: Extract top k elements from the heap
         int[] res = new int[k];
         for (int i = 0; i < k; i++) {
             res[i] = minHeap.poll();
@@ -137,57 +112,45 @@ class Solution {
 }
 
 class Solution {
-    // OPTIMAL
-    // REFER NEETCODE
-    // T: O(n), S: O(n)
-    // Bucket Sort
-    /**
-     * APPROACH:
-     * 
-     * 1. Use a HashMap to count the frequency of each element:
-     *    - Example:
-     *      Input: [10,20,20,20,20,20,30,30,10,20,30]
-     *      Frequency Map: {10 -> 2, 20 -> 6, 30 -> 3}
-     * 
-     * 2. Use a frequency bucket (Array of Lists) to store numbers with the same frequency:
-     *    - Create an array `freq` where `freq[i]` holds a list of numbers that appear exactly `i` times.
-     *    - The maximum possible frequency of any element is `nums.length`, so `freq` has `nums.length + 1` buckets.
-     *    - Example after processing:
-     *      `freq[2] -> {10}, freq[3] -> {30}, freq[6] -> {20}`
-     * 
-     * 3. Collect the top K frequent elements:
-     *    - Iterate from the highest possible frequency (`nums.length`) down to `1`.
-     *    - Extract elements from `freq[i]` and add them to the result array until `k` elements are collected.
+    // refer NEETCODE
+    /*
+     * OPTIMAL - bucket sort
+     * Intuition: a count can never exceed n, so the count itself can be an array index.
+     * Approach:
+     *   1. `freq[i]` lists the values that appear exactly i times (size n + 1).
+     *   2. Read the buckets from the highest count down until k values are collected in `res`.
+     *      `idx` is the next free position in `res`.
+     * Dry run: freq[1] = [3], freq[2] = [2], freq[3] = [1], others empty
+     *   i = 6, 5, 4: empty
+     *   i = 3: take 1
+     *   i = 2: take 2, idx = k -> return [1,2]
+     * TC: O(n)
+     * SC: O(n)
      */
     public int[] topKFrequent(int[] nums, int k) {
         Map<Integer, Integer> map = new HashMap<>();
         List<Integer>[] freq = new List[nums.length + 1];
 
-        // Initialize the bucket array with empty lists
         for (int i = 0; i < freq.length; i++) {
             freq[i] = new ArrayList<>();
         }
 
-        // Step 1: Build the frequency map
         for (int num : nums) {
             map.put(num, map.getOrDefault(num, 0) + 1);
         }
 
-        // Step 2: Populate the frequency bucket
         for (Map.Entry<Integer, Integer> entry : map.entrySet()) {
             freq[entry.getValue()].add(entry.getKey());
         }
 
-        // Step 3: Collect top k frequent elements
         int[] res = new int[k];
         int idx = 0;
         
-        // Iterate from highest frequency to lowest
         for (int i = freq.length - 1; i > 0 && idx < k; i--) {
             for (int f : freq[i]) {
                 res[idx++] = f;
                 if (idx == k) {
-                    return res; // Return early if we have found k elements
+                    return res;
                 }
             }
         }
