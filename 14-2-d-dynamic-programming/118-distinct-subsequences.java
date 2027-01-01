@@ -1,31 +1,47 @@
+/*
+ * Distinct Subsequences: in how many ways can t be picked out of s as a subsequence?
+ * Example: s = "baag", t = "bag" -> 2   (b, first a, g) and (b, second a, g)
+ * n = s.length(), m = t.length()
+ * i walks over s and j over t.
+ * Recurrence: if s[i] == t[j], ways = (use s[i]: move i and j) + (skip s[i]: move i only).
+ *             Otherwise, ways = skip s[i].
+ * Note on int: a smaller state can be larger than an int. Addition in Java only wraps around, so the
+ * final answer is still correct because the problem guarantees that it fits.
+ */
+// refer STRIVER DP 32, for all solutions
 class Solution {
-    // refer STRIVER DP 32.
-    // BRUTE FORCE - RECURSION (TLE)
-    // T: O(2^n); exponential, n = s.length
-    //    each call makes at most 2 calls and moves one step back in s, so depth <= n
-    //    not 2^(min(n,m)): for s = "aaa...a", t = "a" (m = 1) it still makes about 2n calls
-    // S: O(n+m); auxiliary stack space
-    /**
-     * 1. The brute force approach to achieve is we can compare characters of `t` with that of `s` but we have to do it in different ways. E.g. s = "babgbag", t = "bag".
-     * First - compare ending "g" of `s` with "g" in `t`
-     * Second - compare middle "g" of `s` with "g" in `t`.
-     * Hence, we are exploring all possibilities, so use RECURSION.
-     * 2. DP on strings ->
-     * a) Express everything in terms of index - `i` and `j`.
-     * b) Explore all possibilities - match and notMatch
-     * c) Write the recurrence formula
-     * d) Base case - when does the process stop
-     * 3. We start from i = `n-1` and j = `m-1`.
-     * 4. Two cases - 
-     * a) `s[i]` matches with `t[j]`, either we pick this subsequence or we don't. 
-     * If we pick we shift and `i` and `j`
-     * If we don't, we shift `i` only and will match `j` with some other `i` in future.
-     * b) `s[i]` doesn't match with `t[j]`. So, shift `i`. Maybe some future `i` could match.
-     * 5. Base case:
-     * a) If there are no more characters left in `i`. Stop as cannot match now. Return `0`, because we didn't find match because `i` is finished but `j` is remaining.
-     * b) If `j` is finished (-1), then, we return 1 because all characters have matched.
-     * 6. Result is the total number of distinct subsequences when `s[i]` and `t[j]` match and not match.
-     * NOTE: dfs(i,j) -> number of distinct subsequences of string s[0...i] that are equal to string t[0...j].
+    /*
+     * BRUTE - recursion (TLE)
+     * Intuition: compare the characters of t with those of s, in all the different ways.
+     *   E.g. s = "babgbag", t = "bag": first match the last "g" of s with the "g" of t, then match
+     *   the middle "g" of s with it, and so on. We explore all possibilities, so use recursion.
+     * Approach:
+     *   1. DP on strings:
+     *      a) Express everything in terms of indices i and j.
+     *      b) Explore all possibilities: match and notMatch.
+     *      c) Write the recurrence.
+     *      d) Base case: when does the process stop.
+     *   2. Start from i = n-1 and j = m-1.
+     *   3. Two cases:
+     *      a) s[i] == t[j]: either we use this character or we don't.
+     *         If we use it, move both i and j.
+     *         If we don't, move only i and match t[j] with some other i later.
+     *      b) s[i] != t[j]: move i. Maybe a later i matches.
+     *   4. Base case:
+     *      a) j < 0: all characters of t have matched -> 1.
+     *      b) i < 0 while t still has characters: no match -> 0.
+     *   NOTE: dfs(i, j) = number of distinct subsequences of s[0..i] that are equal to t[0..j].
+     * Dry run: s = "baag", t = "bag", written as (i, j)
+     *   (3,2) g=g -> (2,1) + (2,2) = 2 + 0 = 2
+     *     (2,1) a=a -> (1,0) + (1,1) = 1 + 1 = 2
+     *       (1,0) a!=b -> (0,0) = 1
+     *       (1,1) a=a  -> (0,0) + (0,1) = 1 + 0 = 1
+     *         (0,0) b=b -> (-1,-1) + (-1,0) = 1 + 0 = 1
+     *     (2,2) a!=g -> (1,2) -> (0,2) -> (-1,2) = 0
+     *   answer = 2
+     * TC: O(2^n), each call makes at most 2 calls and moves one step back in s, so depth <= n.
+     *     It is not 2^(min(n,m)): for s = "aaa...a", t = "a" (m = 1) it still makes about 2n calls.
+     * SC: O(n), the recursion stack, since i decreases in every call
      */
     public int numDistinct(String s, String t) {
         int n = s.length();
@@ -53,21 +69,28 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER DP 32.
-    // BETTER - MEMOIZATION
-    // T: O(n*m); 
-    // S: O(n*m) + O(n+m); dp array + auxiliary stack space
-    /**
-     * 1. Two parameters - i and j, so 2D array.
-     * 2. Slight change - 
-     * In recursion, we follow 0-based indexing and the base case is when the indices become -ve. But, in dp[][] we are not storing -ve indices. 
-     * Hence, we shift to simulate this.
-     * Shift each index by +1.
-     * 3. Size becomes (n+1)*(m+1).
-     * 4. invocation for (n,m).
-     * 5. Base case changes -> `i==0` and `j==0`
-     * 6. Recurrence -> formula remains same
-     * only string comparison indices change.
+    /*
+     * BETTER - top-down (memoization)
+     * Intuition: two parameters, i and j, so store the results in a 2D array.
+     * Approach:
+     *   1. The recursion used 0-based indices with base cases at negative indices. dp cannot store
+     *      negative indices, so shift every index by +1 to simulate them.
+     *   2. The size becomes (n+1) x (m+1), and the first call is (n, m).
+     *   3. The base cases become i == 0 and j == 0.
+     *   4. The recurrence stays the same; only the character indices change to i-1 and j-1.
+     * Dry run: s = "baag", t = "bag". Here (i, j) counts characters.
+     *   (4,3) g=g -> (3,2) 2 + (3,3) 0 = 2
+     *     (3,2) a=a -> (2,1) 1 + (2,2) 1 = 2
+     *       (2,1) a!=b -> (1,1) = 1
+     *       (2,2) a=a  -> (1,1) 1 + (1,2) 0 = 1      (1,1) is read from dp
+     *   final dp      j=1   j=2   j=3       (row 0 and column 0 are base cases, never stored)
+     *      i=1 'b'     1     0     0
+     *      i=2 'a'     1     1     0        (only the cells that were asked for are filled)
+     *      i=3 'a'    -1     2     0
+     *      i=4 'g'    -1    -1     2
+     *   answer = dp[4][3] = 2
+     * TC: O(n*m), each state is computed once
+     * SC: O(n*m) + O(n), the dp array and the recursion stack
      */
     public int numDistinct(String s, String t) {
         int n = s.length();
@@ -103,18 +126,26 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER DP 32.
-    // BETTER - TABULATION
-    // T: O(n*m); 
-    // S: O(n*m); dp array
-    /**
-     * Convert to Tabulation - 
-     * 1. Copy the base case. 
-     * Ordering of changes is important. E.g. here, we first set the base case for `i==0` and then for `j==0` to avoid `dp[i][0]` being overwritten by the result of `i==0`.
-     * 2. Number of changing parameters = number of nested loops.
-     * 3. Iterate in opposite order of recursion.
-     * 4. Copy the recurrence.
-     * 5. Result at the same indices as that of recursion invocation.
+    /*
+     * BETTER - bottom-up (tabulation)
+     * Intuition: dp[i][j] needs only the row above, so fill row by row.
+     * Approach (convert to tabulation):
+     *   1. Copy the base cases. The order matters: dp[0][j] = 0 is set first and dp[i][0] = 1
+     *      second, so that dp[0][0] ends up as 1 (an empty t can be formed in one way).
+     *   2. Number of changing parameters = number of nested loops.
+     *   3. Iterate in the opposite order of the recursion.
+     *   4. Copy the recurrence.
+     *   5. The result is at the same indices as the first recursion call.
+     * Dry run: s = "baag", t = "bag"
+     *              ""   b    a    g
+     *        ""     1   0    0    0
+     *        b      1   1    0    0
+     *        a      1   1    1    0
+     *        a      1   1    2    0     dp[3][2] = diagonal 1 + above 1
+     *        g      1   1    2    2     dp[4][3] = diagonal 2 + above 0
+     *   answer = dp[4][3] = 2
+     * TC: O(n*m), every cell is filled once
+     * SC: O(n*m), the dp array
      */
     public int numDistinct(String s, String t) {
         int n = s.length();
@@ -143,16 +174,24 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER DP 32.
-    // OPTIMAL - SPACE OPTIMIZATION (1)
-    // T: O(n*m); 
-    // S: O(2*m); two arrays
-    /**
-     * 1. possible because we are using `i` and `i-1`.
-     * 2. curr -> dp[i], prev -> dp[i-1]
-     * 3. First base case is redundant, so remove, as 0 by default in java.
-     * 4. match and notMatch can be replaced by simple variables, we can assign the result to `curr[j]` directly as only one out of `if` and `else` will be executed at a time.
-     * 5. Swap prev and curr after inner loop.
+    /*
+     * OPTIMAL - two rows
+     * Intuition: only rows i and i-1 are used.
+     * Approach:
+     *   1. curr -> dp[i], prev -> dp[i-1].
+     *   2. Setting the first row to 0 is redundant, so it is removed (Java arrays start at 0).
+     *   3. match and notMatch are not needed: only one of `if` and `else` runs, so assign the
+     *      result to curr[j] directly.
+     *   4. Swap prev and curr after the inner loop.
+     * Dry run: s = "baag", t = "bag"   (positions: "", b, a, g)
+     *   start         prev = [1,0,0,0]
+     *   i=1 ('b')     curr = [1,1,0,0]    then swap
+     *   i=2 ('a')     curr = [1,1,1,0]    then swap
+     *   i=3 ('a')     curr = [1,1,2,0]    then swap
+     *   i=4 ('g')     curr = [1,1,2,2]    then swap
+     *   answer = prev[3] = 2
+     * TC: O(n*m), every pair of positions is processed once
+     * SC: O(m), two arrays of size m+1
      */
     public int numDistinct(String s, String t) {
         int n = s.length();
@@ -180,19 +219,27 @@ class Solution {
 
 class Solution {
     // ???
-    // refer STRIVER DP 32.
-    // OPTIMAL - SPACE OPTIMIZATION (2)
-    // T: O(n*m); 
-    // S: O(m); one array
-    /**
-     * 1. can trim this down further to only one array.
-     * 2. Because, we are only reliant on the previous state for the result.
-     * BUT, IMP. NOTE: avoid blindly remove conditions.
-     * here, if we go with forward loop of `j`, we get WRONG ANSWER.
-     * This is because, prev[j] = prev[j-1]+ prev[j] translates to ->
-     dp[i][j] = dp[i][j-1] + dp[i-1][j]; because of update in ith iteration.
-     * 3. Solution: Use a backward loop
-     * 4. Similar to 01 knapsack 1D array optimization.
+    /*
+     * OPTIMAL - one row, filled from right to left
+     * Intuition: this can be trimmed further to a single array, because we rely only on the previous
+     *   row. BUT, IMPORTANT: do not remove conditions or keep the loop order blindly.
+     * Approach:
+     *   1. prev[j] = prev[j-1] + prev[j] on a match. On a mismatch prev[j] stays as it is.
+     *   2. A forward loop over j gives a WRONG ANSWER: prev[j-1] has already been updated in this
+     *      row, so the line would mean dp[i][j] = dp[i][j-1] + dp[i-1][j], while we need
+     *      dp[i-1][j-1] + dp[i-1][j].
+     *      e.g. s = "a", t = "aa": forward gives 1, the correct answer is 0.
+     *   3. Solution: use a backward loop, so prev[j-1] still holds the old row.
+     *   4. Similar to the 1D array optimization of 0/1 knapsack.
+     * Dry run: s = "baag", t = "bag"   (positions: "", b, a, g; j goes 3, 2, 1)
+     *   start        [1,0,0,0]
+     *   i=1 ('b')    j=1 matches: prev[1] = 1 + 0     -> [1,1,0,0]
+     *   i=2 ('a')    j=2 matches: prev[2] = 1 + 0     -> [1,1,1,0]
+     *   i=3 ('a')    j=2 matches: prev[2] = 1 + 1     -> [1,1,2,0]
+     *   i=4 ('g')    j=3 matches: prev[3] = 2 + 0     -> [1,1,2,2]
+     *   answer = prev[3] = 2
+     * TC: O(n*m), every pair of positions is processed once
+     * SC: O(m), one array of size m+1
      */
     public int numDistinct(String s, String t) {
         int n = s.length();

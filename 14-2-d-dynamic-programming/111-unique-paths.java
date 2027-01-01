@@ -1,12 +1,37 @@
+/*
+ * Unique Paths: a robot starts at the top-left of an m x n grid and moves only down or right.
+ * In how many ways can it reach the bottom-right cell?
+ * Example: m = 3, n = 3 -> 6
+ * m = rows, n = columns. (i, j) is a cell, and "paths from (i, j)" means the number of ways to get
+ * from (i, j) to the destination (m-1, n-1).
+ * Every approach uses: paths(i, j) = paths(i+1, j) + paths(i, j+1), that is down + right.
+ */
+// refer NEETCODE for all solutions
 class Solution {
-    // refer NEETCODE
-    // BRUTE FORCE - TLE
-    // T: O(2^(m+n))
-    // S: O(m+n); stack space
-    // backtracking not required, we are always moving forward
-    // no backtracking in recursion tree as well.
-    // we don't need visited[][] here, because no same block will be visited twice
-    // since we are moving only down and right.
+    /*
+     * BRUTE - recursion, try down and right from every cell (TLE)
+     * Intuition: from a cell there are only two moves, so count the paths behind each move and add.
+     * Approach:
+     *   1. Reaching the destination counts as 1 path.
+     *   2. A position outside the grid counts as 0.
+     *   3. Otherwise return down + right.
+     *   No backtracking or visited[][] is needed: we only move down or right, so one path never
+     *   visits the same cell twice.
+     * Dry run: m = 2, n = 3   (cells (0,0)..(1,2), destination (1,2))
+     *   (0,0) = 1 + 2 = 3
+     *   |-- down  (1,0) = 0 + 1 = 1
+     *   |           |-- down  (2,0) = 0          outside
+     *   |           |-- right (1,1) = 0 + 1 = 1
+     *   |                       |-- down  (2,1) = 0   outside
+     *   |                       |-- right (1,2) = 1   destination
+     *   |-- right (0,1) = 1 + 1 = 2
+     *               |-- down  (1,1) = 1          computed again
+     *               |-- right (0,2) = 1 + 0 = 1
+     *                           |-- down  (1,2) = 1   destination
+     *                           |-- right (0,3) = 0   outside
+     * TC: O(2^(m+n)), each call makes at most 2 calls and a path is at most about m + n moves long
+     * SC: O(m + n), the recursion stack
+     */
     public int uniquePaths(int m, int n) {
         return dfs(0, 0, m, n);
     }
@@ -32,11 +57,26 @@ class Solution {
 }
 
 class Solution {
-    // refer NEETCODE
-    // BETTER
-    // TOP-DOWN (MEMOIZATION)
-    // T: O(m*n)
-    // S: O(m*n) + O(m+n); dp size + stack space
+    /*
+     * BETTER - top-down (memoization)
+     * Intuition: the brute force solves the same cell many times, e.g. (1,1) above. Store it once.
+     * Approach:
+     *   1. Same recursion as above.
+     *   2. dp[i][j] = paths from (i, j), and -1 means not computed yet.
+     *   3. Return the stored value if there is one, else compute it and store it before returning.
+     * Dry run: m = 3, n = 3
+     *   (0,0) goes down first: (1,0) -> (2,0) -> (2,1) -> (2,2) is the destination, 1.
+     *   Cells get filled as the calls return:
+     *     (2,1)=1, (2,0)=1, (1,2)=1, (1,1)=2, (1,0)=3, (0,2)=1, (0,1)=3, (0,0)=6
+     *   When (0,1) asks for (1,1), dp already has 2, so it is not computed again.
+     *   final dp   (the destination returns before dp is touched, so it stays -1)
+     *            j=0  j=1  j=2
+     *      i=0    6    3    1
+     *      i=1    3    2    1
+     *      i=2    1    1   -1
+     * TC: O(m*n), each cell is computed once
+     * SC: O(m*n) + O(m+n), the dp table and the recursion stack
+     */
     public int uniquePaths(int m, int n) {
         int[][] dp = new int[m][n];
         for (int[] ar : dp) {
@@ -69,11 +109,25 @@ class Solution {
 }
 
 class Solution {
-    // refer NEETCODE
-    // BETTER
-    // BOTTOM-UP (TABULATION)
-    // T: O(m*n)
-    // S: O(m*n); dp size
+    /*
+     * BETTER - bottom-up (tabulation)
+     * Intuition: a cell needs only the cell below and the cell to the right, so fill the table from
+     *   the bottom-right corner and no recursion is needed.
+     * Approach:
+     *   1. Make dp of size (m+1) x (n+1). The extra row and column stay 0, so the last row and the
+     *      last column need no separate out-of-bounds handling.
+     *   2. The destination is 1.
+     *   3. Every other cell is dp[i+1][j] + dp[i][j+1].
+     * Dry run: m = 3, n = 3   (rows are filled from i=2 up to i=0, each from right to left)
+     *            j=0  j=1  j=2  j=3
+     *      i=0    6    3    1    0     <- filled third
+     *      i=1    3    2    1    0     <- filled second
+     *      i=2    1    1    1    0     <- filled first, (2,2) = 1 is the base case
+     *      i=3    0    0    0    0
+     *   answer = dp[0][0] = 6
+     * TC: O(m*n), each cell is computed once
+     * SC: O(m*n), the dp table
+     */
     public int uniquePaths(int m, int n) {
         // in order to avoid managing the out-of-bounds
         // for last row and last column separately
@@ -101,26 +155,29 @@ class Solution {
 }
 
 class Solution {
-    // refer NEETCODE
-    // BETTER - SPACE OPTIMIZED TABULATION
-    // T: O(m*n) - Each cell's logic is computed once.
-    // S: O(n)   - Using two 1D arrays of size n (or n+1).
-    /**
-     * 1. We only need the previous row state (dp[i+1][j]) to calculate dp[i][j].
-     * - `prev`: previously computed row (`dp[i+1]`).
-     * - `curr`: current row `i` (`dp[i]`).
-     * 2. Base Case Handling:
-     * The base case `dp[m-1][n-1] = 1` is handled when `i = m-1` and `j = n-1`
-     * by setting `curr[j] = 1`.
-     * 3. Row Update:
-     * After the inner loop (for `j`) completes and the entire `curr` row (for `dp[i]`)
-     * is computed, `curr` becomes the `prev` row for the next iteration. 
-     * The array previously holding `prev` values can be reused for the new `curr` values. 
-     * This is achieved by swapping the `prev` and `curr` array references.
-     * 4. Final Result:
-     * After all rows are processed, the loop for i=0 computes dp[0][...] into 'curr',
-     * then 'prev' is updated to point to this 'curr'.
-     * So, prev[0] holds dp[0][0].
+    /*
+     * OPTIMAL - tabulation with two rows
+     * Intuition: row i is built only from row i+1 and from itself, so two 1D arrays are enough.
+     * Approach:
+     *   1. We only need the previous row (dp[i+1]) to calculate dp[i].
+     *      - `prev`: previously computed row (dp[i+1]).
+     *      - `curr`: current row i (dp[i]).
+     *      Size n+1 lets curr[n] act as the 0 boundary for curr[j+1] when j = n-1.
+     *   2. Base case: dp[m-1][n-1] = 1 is handled when i = m-1 and j = n-1 by setting curr[j] = 1.
+     *   3. Row update: after the inner loop the whole curr row is computed, so swap the two
+     *      references. `curr` becomes `prev`, and the old `prev` array is reused as the next `curr`.
+     *   4. Result: after the row i = 0 is computed and swapped, prev[0] holds dp[0][0].
+     * Dry run: m = 3, n = 3
+     *                       prev (row below)   row just computed
+     *   i=2 (bottom row)    [0,0,0,0]          [1,1,1,0]
+     *   i=1                 [1,1,1,0]          [3,2,1,0]
+     *   i=0 (top row)       [3,2,1,0]          [6,3,1,0]
+     *   In row i=1: curr[2] = prev[2] + curr[3] = 1 + 0 = 1
+     *               curr[1] = prev[1] + curr[2] = 1 + 1 = 2
+     *               curr[0] = prev[0] + curr[1] = 1 + 2 = 3
+     *   answer = prev[0] = 6
+     * TC: O(m*n), each cell is computed once
+     * SC: O(n), two arrays of size n+1
      */
     public int uniquePaths(int m, int n) {
         // Size n+1 allows curr[n] to act as a 0-boundary for curr[j+1] when j=n-1

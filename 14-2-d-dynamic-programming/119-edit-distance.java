@@ -1,21 +1,37 @@
+/*
+ * Edit Distance: the minimum number of insert, delete and replace operations that turn word1
+ * into word2.
+ * Example: word1 = "horse", word2 = "ros" -> 3   (replace h with r, delete r, delete e)
+ * n = word1.length(), m = word2.length()
+ * i walks over word1 and j over word2.
+ * On a mismatch: insert = 1 + (i, j-1), delete = 1 + (i-1, j), replace = 1 + (i-1, j-1).
+ */
+// refer STRIVER DP 33, for all solutions
 class Solution {
-    // refer STRIVER DP 33.
-    // BRUTE FORCE - RECURSION (TLE)
-    // T: O(3^(n+m)); Exponential
-    // S: O(n+m);
-    /**
-     * 1. With the given operations, it is always possible to convert word1 to word2.
-     * 2. To find min. operations, we need to explore all operations. Hence, RECURSION.
-     * 3. Take example and analyse all three operations - 
-     * a) Insert -> `i` remains as it is, insertion happens at `i+1` (hypothetical) and this matches with `j`. So dfs(i,j-1), since `i+1` matches with `j`.
-     * b) Delete -> we delete at i, we match the rest of the word1 with `j` -> dfs(i-1,j).
-     * c) Replace -> we replace the character at i with the matching character, so now match the rest of the words -> dfs(i-1,j-1).
-     * 4. If characters, match, no need for any operation, return directly.
-     * 5. Result is the minimum of all operations.
-     * 6. Base case: 
-     * a) If word1 is exhausted, we have only one option, insert the `j` characters, that is, the remaining characters. So, `j` operations required.
-     * b) If word2 is exhausted, we have only one option, delete the `i` characters and then the strings will match.
-     * so, `i` operations required.
+    /*
+     * BRUTE - recursion (TLE)
+     * Intuition: it is always possible to convert word1 into word2. To find the minimum number of
+     *   operations we need to explore all of them, hence recursion.
+     * Approach:
+     *   1. The three operations:
+     *      a) Insert: i stays. The character is inserted at i+1 (hypothetically) and matches
+     *         word2[j], so continue with dfs(i, j-1).
+     *      b) Delete: we delete at i and match the rest of word1 with j: dfs(i-1, j).
+     *      c) Replace: we replace the character at i with the matching one, then match the rest
+     *         of both words: dfs(i-1, j-1).
+     *   2. If the characters match, no operation is needed, return directly.
+     *   3. The result is the minimum over all operations.
+     *   4. Base case:
+     *      a) word1 is used up: the only option is to insert the remaining j+1 characters of word2.
+     *      b) word2 is used up: the only option is to delete the remaining i+1 characters of word1.
+     * Dry run: word1 = "ab", word2 = "c", written as (i, j)
+     *   (1,0) b!=c -> insert 1+(1,-1)=3, delete 1+(0,0)=2, replace 1+(0,-1)=2 -> 2
+     *     (1,-1) = 2                                  delete "ab"
+     *     (0,0) a!=c -> insert 1+(0,-1)=2, delete 1+(-1,0)=2, replace 1+(-1,-1)=1 -> 1
+     *     (0,-1) = 1
+     *   answer = 2 (replace one character, delete the other)
+     * TC: O(3^(n+m)), three calls on a mismatch and the depth is at most n + m
+     * SC: O(n+m), the recursion stack
      */
     public int minDistance(String word1, String word2) {
         int n = word1.length();
@@ -44,15 +60,23 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER DP 33.
-    // BETTER - MEMOIZATION
-    // T: O(n*m); 
-    // S: O(n*m) + O(n+m); dp array + auxiliary stack space
-    /**
-     * 1. Change to 1-index DP because we cannot map the i<0 in array.
-     * 2. Invocation -> n to 0, m to 0
-     * 3. String indices reduces by 1.
-     * 4. Base case -> no need to add 1 in 1-based indexing.
+    /*
+     * BETTER - top-down (memoization)
+     * Intuition: many operation orders lead to the same (i, j), so compute each pair once.
+     * Approach:
+     *   1. Change to 1-based dp, because i < 0 cannot be an array index.
+     *   2. The first call is (n, m), and it goes down towards 0.
+     *   3. String indices are reduced by 1.
+     *   4. Base case: return i or j directly, no need to add 1 with 1-based indices.
+     * Dry run: word1 = "horse", word2 = "ros". Here (i, j) counts characters.
+     *   (5,3) e!=s -> min(1+(5,2), 1+(4,3), 1+(4,2))
+     *     (4,3) s=s -> (3,2) = 2
+     *       (3,2) r!=o -> min(1+(3,1), 1+(2,2), 1+(2,1)), where (2,2) = 1
+     *   (4,3) = 2 gives delete = 3, the smallest, so (5,3) = 3.
+     *   Values of (i, j) near the answer:  (5,2) = 4, (4,3) = 2, (4,2) = 3
+     *   answer = 3
+     * TC: O(n*m), each state is computed once
+     * SC: O(n*m) + O(n+m), the dp array and the recursion stack
      */
     public int minDistance(String word1, String word2) {
         int n = word1.length();
@@ -89,15 +113,25 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER DP 33.
-    // BETTER - TABULATION
-    // T: O(n*m); 
-    // S: O(n*m);
-    /**
-     * 1. Base case: directly copy for this ques.
-     * 2. Number of changing parameteres = Number of nested loops.
-     * 3. Iterate in opposite order of recursion.
-     * 4. Answer at same indices as invocation of recursion.
+    /*
+     * BETTER - bottom-up (tabulation)
+     * Intuition: dp[i][j] needs only the left, upper and diagonal cells.
+     * Approach:
+     *   1. The base cases are copied directly for this question.
+     *   2. Number of changing parameters = number of nested loops.
+     *   3. Iterate in the opposite order of the recursion.
+     *   4. The answer is at the same indices as the first recursion call.
+     * Dry run: word1 = "horse", word2 = "ros"
+     *              ""   r    o    s
+     *        ""     0   1    2    3
+     *        h      1   1    2    3     (h,r): replace = 1 + 0
+     *        o      2   2    1    2     (o,o) match: diagonal 1
+     *        r      3   2    2    2     (r,r) match: diagonal 2
+     *        s      4   3    3    2     (s,s) match: diagonal 2
+     *        e      5   4    4    3     (e,s): delete = 1 + 2
+     *   answer = dp[5][3] = 3
+     * TC: O(n*m), every cell is filled once
+     * SC: O(n*m), the dp array
      */
     public int minDistance(String word1, String word2) {
         int n = word1.length();
@@ -131,20 +165,25 @@ class Solution {
 }
 
 class Solution {
-    // refer STRIVER DP 33.
-    // OPTIMAL - TABULATION (SPACE OPTIMIZED)
-    // T: O(n*m); 
-    // S: O(m);
-    /**
-     * 1. Since, dp[i] is dependent on dp[i-1], we can space optimize.
-     * dp[i] -> curr, dp[i-1] -> prev
-     * 2. Base case -> 
-     * a) for the first row, we want all values to be equal to `j`.
-     * So, for i=1, i=0, should have all values as `j`. Hence,
-     * `prev[j] = j`.
-     * b) for the first column, we want all values to be equal to `i`.
-     * So, for dp[i][0] = i, so every `curr` should be `i`.
-     * Do this inside loop, because `curr` is updated everytime.
+    /*
+     * OPTIMAL - tabulation with two rows
+     * Intuition: dp[i] depends only on dp[i-1] (and on itself), so we can space optimize.
+     * Approach:
+     *   1. dp[i] -> curr, dp[i-1] -> prev.
+     *   2. Base cases:
+     *      a) First row: every value equals j. When i = 1, `prev` stands for row 0, so prev[j] = j.
+     *      b) First column: dp[i][0] = i, so curr[0] = i. Set it inside the loop, because `curr`
+     *         is rewritten for every row.
+     * Dry run: word1 = "horse", word2 = "ros"   (positions: "", r, o, s)
+     *   start        prev = [0,1,2,3]
+     *   i=1 ('h')    curr = [1,1,2,3]    then swap
+     *   i=2 ('o')    curr = [2,2,1,2]    then swap
+     *   i=3 ('r')    curr = [3,2,2,2]    then swap
+     *   i=4 ('s')    curr = [4,3,3,2]    then swap
+     *   i=5 ('e')    curr = [5,4,4,3]    then swap
+     *   answer = prev[3] = 3
+     * TC: O(n*m), every pair of positions is processed once
+     * SC: O(m), two arrays of size m+1
      */
     public int minDistance(String word1, String word2) {
         int n = word1.length();
