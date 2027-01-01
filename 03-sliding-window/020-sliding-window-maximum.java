@@ -1,14 +1,28 @@
+/*
+ * Sliding Window Maximum: a window of size k moves over nums from left to right, one step at a
+ * time. Return the maximum of every window.
+ * Example: nums = [1,3,-1,-3,5,3,6,7], k = 3  ->  [3,3,5,5,6,7]
+ * n = nums.length. There are n - k + 1 windows; `ans` holds one maximum for each.
+ */
 class Solution {
     // refer STRIVER
-    // BRUTE FORCE
-    // T: O(n*k); 
-    // S: O(n-k+1); answer array
-    // Iterate over the array and find max for each window of size k
     /*
-     * 1. For every `k`-length window, we need the maximum. There are `n-k+1` such windows.
-     * 2. Two loops - outer loop for iterating over the array, i.e., the start of the window.
-     * 3. Inner loop to find the max in the `k` elements.
-     * 4. Update answer for all `k`-length windows.
+     * BRUTE - scan every window
+     * Intuition: for every window of length k we need the maximum, so just look at all k elements.
+     * Approach:
+     *   1. Outer loop over the start `i` of the window. There are `n-k+1` windows.
+     *   2. Inner loop to find the max of the `k` elements.
+     *   3. Store it in ans[i].
+     * Dry run: nums = [1,3,-1,-3,5,3,6,7], k = 3
+     *   i=0: [1,3,-1]  -> 3
+     *   i=1: [3,-1,-3] -> 3
+     *   i=2: [-1,-3,5] -> 5
+     *   i=3: [-3,5,3]  -> 5
+     *   i=4: [5,3,6]   -> 6
+     *   i=5: [3,6,7]   -> 7
+     *   ans = [3,3,5,5,6,7]
+     * TC: O((n - k + 1) * k), which is O(n * k) in the worst case
+     * SC: O(1) besides the answer array of size n - k + 1
      */
     public int[] maxSlidingWindow(int[] nums, int k) {
         int n = nums.length;
@@ -26,39 +40,45 @@ class Solution {
 
 class Solution {
     // refer GEMINI
-    // BETTER - Sub-optimal Heap approach
-    // T: O(n log n); Each of the n elements is offered and polled at most once.
-    // S: O(n); worst case, all elements are in the heap.
-    /**
-     * 1. The Challenge with a Naive Heap:
-     * A standard heap (PriorityQueue) does not support efficient removal of an arbitrary element.
-     * When our window slides, we need to discard the element that falls off the back (e.g., `nums[i-k]`).
-     * Finding and removing this specific element from a heap is an `O(k)` operation, 
-     * which would degrade the total time complexity to `O(n*k)`.
+    /*
+     * BETTER - max-heap with lazy removal (sub-optimal)
+     * Intuition: a heap gives the maximum quickly, but it has no cheap way to remove the element
+     *   that falls off the back of the window (nums[i-k]).
+     *   - A standard heap (PriorityQueue) does not support efficient removal of an arbitrary
+     *     element. Finding and removing it is O(heap size), which is O(k) even if the heap holds
+     *     only the window, so the total would become O(n*k).
+     *   - "Lazy removal": instead of paying that cost, leave the old element in the heap. An
+     *     out-of-window ("stale") element only matters if it reaches the top. We remove it then,
+     *     with the efficient `poll()`.
+     * Variables:
+     *   heap: max-heap of [value, index] pairs. The index tells whether the top element is stale.
+     * Approach:
+     *   1. Initialize the heap with the first `k` elements.
+     *   2. The top of the heap is the maximum of the first window. Add it to the results.
+     *   3. Slide the window from `i = k` to the end. For each new element:
+     *      a. Add `[nums[i], i]` to the heap.
+     *      b. While the top element is outside the window (`index <= i - k`), it is stale: poll it.
+     *      c. The top element is now the maximum of the current window. Add it to the results.
+     * Dry run 1: nums = [1,3,-1,-3,5,3,6,7], k = 3   (heap written as value@index, largest first)
+     *   first window  heap = {3@1, 1@0, -1@2}                              -> 3
+     *   i=3: add -3@3  heap = {3@1, 1@0, -1@2, -3@3},          top index 1 > 0  -> 3
+     *   i=4: add  5@4  heap = {5@4, 3@1, 1@0, -1@2, -3@3},     top index 4 > 1  -> 5
+     *   i=5: add  3@5  heap = {5@4, 3@5, 3@1, ...},            top index 4 > 2  -> 5
+     *   i=6: add  6@6  heap = {6@6, 5@4, 3@5, ...},            top index 6 > 3  -> 6
+     *   i=7: add  7@7  heap = {7@7, 6@6, 5@4, ...},            top index 7 > 4  -> 7
+     *   ans = [3,3,5,5,6,7]. Nothing was polled here, so the heap grew to all 8 elements.
+     *   (Two equal values such as 3@1 and 3@5 may come out in either order.)
      *
-     * 2. The Solution - "Lazy Removal" Intuition:
-     * Instead of immediately paying the `O(k)` cost to remove an element, we leave it in the heap.
-     * An old, out-of-window ("stale") element only matters if it's the maximum. 
-     * If a newer, larger element is in the window, the old one is irrelevant, even if it's still in the heap.
-     * We only clean up these stale elements when they are at the very top (`heap.peek()`), 
-     * allowing us to use the efficient `poll()` operation.
-     *
-     * 3. Data Structure:
-     * Use a Max-Heap that stores pairs of `[value, index]`. 
-     * The index is crucial for knowing if a top element is stale (no longer in the current window).
-     *
-     * 4. Algorithm Steps:
-     * a. Initialize the heap with the first `k` elements.
-     * b. The maximum for the first window is at the top of the heap. Add it to the results.
-     * c. Slide the window from `i = k` to the end. For each new element:
-     * i. Add the new element `[nums[i], i]` to the heap.
-     * ii. Check the heap's top element. If its index is outside the current window bounds (`index <= i - k`), it's stale.
-     * iii. Keep polling stale elements from the top until the `peek()` element is valid (within the window).
-     * iv. The valid top element is the maximum for the current window. Add it to the results.
-     *
-     * 5. Performance Caveat:
-     * This "lazy" approach can cause the heap size to grow up to `n` in worst-case scenarios (like a sorted array), 
-     * resulting in an `O(n log n)` time complexity.
+     * Dry run 2 (a stale top): nums = [5,3,4,1,2], k = 3
+     *   first window  heap = {5@0, 4@2, 3@1}                                    -> 5
+     *   i=3: add 1@3   heap = {5@0, 4@2, 3@1, 1@3}, 5@0 is stale (0 <= 0), poll -> 4
+     *   i=4: add 2@4   heap = {4@2, 3@1, 2@4, 1@3}, top index 2 > 1             -> 4
+     *                  (3@1 is stale too, but it is not on top, so it stays)
+     *   ans = [5,4,4]
+     * TC: O(n log n) in the worst case. Each of the n elements is offered once and polled at most
+     *     once, and the heap can grow to n elements (for example when nums is increasing, where
+     *     stale elements never reach the top).
+     * SC: O(n) for the heap in that worst case (the answer array is not counted)
      */
     public int[] maxSlidingWindow(int[] nums, int k) {
         int n = nums.length;
@@ -97,34 +117,34 @@ class Solution {
 
 class Solution {
     // refer STRIVER - old video
-    // OPTIMAL - Monotonic Deque Approach
-    // T: O(n); n + n = 2n, maximum `n` offer and `n` poll invocations are made, so deque is Amortized O(n) for n operations.
-    // S: O(k); Queue size at any time is `k`
-
-    /**
-     * Approach:
-     * 1. Use a Deque (Double Ended Queue) to store indices of elements from the input array.
-     * 2. The deque will be maintained such that the indices in it correspond to values in `nums`
-     * that are in strictly decreasing order. This ensures the index of the maximum element in the
-     * current window is always at the front of the deque (q.peekFirst()).
-     * 3. Iterate through the array with index `i`:
-     * a. **Clean the deque:** Before adding a new element, remove indices from the front that
-     * are no longer in the current window. An index `j` is out of the window `[i-k+1, i]`
-     * if `j <= i-k`.
-     * b. **Maintain decreasing order:** Before adding `i`, remove all indices from the back of
-     * the deque that correspond to values smaller than `nums[i]`. 
-     * These elements can never be the maximum in any future window that also includes `nums[i]`.
-     * c. **Add current index:** Add the current index `i` to the back of the deque.
-     * 4. Once the window is full (i.e., `i >= k-1`), the maximum for that window is `nums[q.peekFirst()]`.
-     * Add this to the result array.
-     *
-     * 
-     * Intuition:
-     * The intuition is to maintain a deque of indices where the corresponding values in nums are in strictly decreasing order. 
-     * This ensures that the index at the front of the deque (q.peekFirst()) always corresponds to the largest element in the current window. 
-     * When we consider a new element nums[i], we remove all indices from the end of the deque that correspond to values smaller than nums[i]. 
-     * These smaller elements can never be the maximum in any future window that includes nums[i], so they are discarded. 
-     * This way, the deque efficiently keeps track of potential maximums for the current and future windows.
+    /*
+     * OPTIMAL - monotonic deque
+     * Intuition: keep only the elements that can still be a maximum. When nums[i] arrives, any
+     *   smaller element before it can never be the maximum of a later window, because that window
+     *   also includes nums[i]. So discard it.
+     * Variables:
+     *   q: Deque (double ended queue) of indices. Their values never increase from front to back
+     *      (equal values are both kept), so q.peekFirst() is the index of the window's maximum.
+     * Approach: iterate through the array with index `i`:
+     *   1. Clean the front: remove the index that has left the window. An index `j` is outside the
+     *      window [i-k+1, i] if `j <= i-k`.
+     *   2. Keep the order: remove from the back all indices whose values are smaller than nums[i].
+     *   3. Add `i` to the back.
+     *   4. Once the window is full (`i >= k-1`), its maximum is nums[q.peekFirst()].
+     * Dry run: nums = [1,3,-1,-3,5,3,6,7], k = 3   (q shown as indices, then their values)
+     *   i  nums[i]  front removed  back removed  q        values       ans gets
+     *   0     1           -             -        [0]      [1]             -
+     *   1     3           -             0        [1]      [3]             -
+     *   2    -1           -             -        [1,2]    [3,-1]          3
+     *   3    -3           -             -        [1,2,3]  [3,-1,-3]       3
+     *   4     5           1          3, 2        [4]      [5]             5
+     *   5     3           -             -        [4,5]    [5,3]           5
+     *   6     6           -          5, 4        [6]      [6]             6
+     *   7     7           -             6        [7]      [7]             7
+     *   ans = [3,3,5,5,6,7]
+     * TC: O(n). Each index is offered once and polled at most once (at most 2n deque operations),
+     *     so the work is amortized O(1) per element.
+     * SC: O(k), the deque never holds more than k indices (the answer array is not counted)
      */
     public int[] maxSlidingWindow(int[] nums, int k) {
         if(nums == null || nums.length == 0 || nums.length < k){
