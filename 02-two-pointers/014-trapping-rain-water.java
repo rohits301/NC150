@@ -1,15 +1,28 @@
+/*
+ * Trapping Rain Water: height[i] is the height of a bar of width 1. How much water stays
+ * between the bars after rain?
+ * Example: height = [2,0,4,1,3] -> 4
+ * n = height.length; `ans` = total water.
+ * Water above bar i = min(highest bar on its left, highest bar on its right) - height[i],
+ * where both sides include bar i itself.
+ */
+// refer STRIVER video and NEETCODE code
 class Solution {
-    // BRUTE FORCE
-    // refer STRIVER video and NEETCODE code
-    // T: O(n^2) - For each index, we scan both left and right to find max heights.
-    // S: O(1)
-    /**
+    /*
+     * BRUTE - scan both sides for every bar
+     * Intuition: water can only be trapped if there are taller bars on both sides.
      * Approach:
-     * 1. For each index, find the maximum height to the left and right.
-     * 2. The water trapped at that index is determined by the shorter of the two maximum heights.
-     * 
-     * Intuition:
-     * Water can only be trapped if there are taller bars on both sides.
+     *   1. For each index, find the maximum height to the left and right.
+     *   2. The water trapped at that index is decided by the shorter of the two maximums.
+     * Dry run: height = [2,0,4,1,3]
+     *   i=0: leftMax 2, rightMax 4, water = 2 - 2 = 0
+     *   i=1: leftMax 2, rightMax 4, water = 2 - 0 = 2
+     *   i=2: leftMax 4, rightMax 4, water = 4 - 4 = 0
+     *   i=3: leftMax 4, rightMax 3, water = 3 - 1 = 2
+     *   i=4: leftMax 4, rightMax 3, water = 3 - 3 = 0
+     *   ans = 4
+     * TC: O(n^2), for each index we scan the whole array to find the two maximums
+     * SC: O(1)
      */
     public int trap(int[] height) {
         int n = height.length; 
@@ -42,21 +55,20 @@ class Solution {
 }
 
 class Solution {
-    // BETTER
-    // refer STRIVER video and NEETCODE code
-    // T: O(n) - Three passes: one for leftMax, one for rightMax, and one for computing trapped water.
-    // S: O(n) - Two auxiliary arrays (leftMax, rightMax) of size n each.
     /*
+     * BETTER - precompute the left and right maximums
+     * Intuition: the brute force finds the same maximums again and again, so store them once.
      * Approach:
-     * 1. Create two arrays leftMax (prefix array) and rightMax (suffix array).
-     * 2. leftMax[i] contains the maximum height to the left of index i (including itself).
-     * 3. rightMax[i] contains the maximum height to the right of index i (including itself).
-     * 4. The water trapped at index i is min(leftMax[i], rightMax[i]) - height[i].
-     * 
-     * Intuition:
-     * 1. To trap water, we need to know the height of the tallest walls on both sides of each bar.
-     * 2. The water that can be trapped on top of a bar is determined by the shorter of the two walls.
-     * 3. By precomputing the maximum heights to the left and right of each bar, we can easily calculate the trapped water.
+     *   1. Create two arrays leftMax (prefix array) and rightMax (suffix array).
+     *   2. leftMax[i] is the maximum height from index 0 to i.
+     *   3. rightMax[i] is the maximum height from index i to n - 1.
+     *   4. The water trapped at index i is min(leftMax[i], rightMax[i]) - height[i].
+     * Dry run: height = [2,0,4,1,3]
+     *   leftMax  (left to right) = [2,2,4,4,4]
+     *   rightMax (right to left) = [4,4,4,3,3]
+     *   water per index          = [0,2,0,2,0] -> ans = 4
+     * TC: O(n), three passes: leftMax, rightMax, and adding up the water
+     * SC: O(n), two arrays of size n
      */
     public int trap(int[] height) {
         int n = height.length; 
@@ -83,24 +95,34 @@ class Solution {
 }
 
 class Solution {
-    // OPTIMAL
-    // TWO-POINTER
-    // refer STRIVER video
-    // T: O(n)
-    // S: O(1)
-    /** 
-     * Intuition and Approach:
-     * 1. For storing water, I need a left boundary and a right boundary.
-     * 2. If it is guaranteed that `height[left] <= height[right]` 
-     * then, I have a right boundary in place .
-     * 3. So, check whether it is possible to trap water on left.
-     * 4. This depends whether the left wall or `leftMax` is larger than the current height.
-     * 5. Hence, if `height[left] >= leftMax`, cannot trap water, so, update the `leftMax` 
-     * because this is the max seen so far. Else, the `height[left]` is already <= `height[right]`
-     * and it is also smaller than `leftMax`, hence, the right and left boundaries are guaranteed.
-     * 6. The condition `height[left] <= height[right]` is the key. It guarantees that a boundary on the right is at least as tall as our `leftMax`. This confirms `leftMax` is the true bottleneck, allowing us to calculate the trapped water at the left pointer immediately.
-     * 7. The logic is perfectly symmetrical when we process the right pointer.
-     * 8. The algorithm cleverly avoids explicitly calculating min(leftMax, rightMax) at each step by moving the pointer of the shorter side.
+    /*
+     * OPTIMAL - two pointers
+     * Intuition: to know the water on a bar we only need the shorter of its two maximums,
+     *   not both.
+     * Approach:
+     *   1. For storing water, I need a left boundary and a right boundary.
+     *   2. If `height[left] <= height[right]`, I have a right boundary in place.
+     *   3. So, check whether it is possible to trap water on the left.
+     *   4. This depends on whether `leftMax` is larger than the current height.
+     *   5. If `height[left] >= leftMax`, water can't be trapped, so update `leftMax`.
+     *      Else the bar is lower than `leftMax`, and both boundaries exist.
+     *   6. The condition `height[left] <= height[right]` is the key. It means there is a wall on
+     *      the right at least as tall as `leftMax`, so `leftMax` is the shorter side and the
+     *      water here is leftMax - height[left].
+     *      (Why: the taller of the two current bars is always at least as tall as every bar
+     *      already passed, on either side.)
+     *   7. The same logic applies, mirrored, when we process the right pointer.
+     *   8. So we never need to calculate min(leftMax, rightMax): we move the shorter side.
+     * Dry run: height = [2,0,4,1,3]
+     *   start: left=0, right=4, leftMax=0, rightMax=0, ans=0
+     *   left=0 (2) <= right=4 (3): 2 >= leftMax 0  -> leftMax = 2,  left=1
+     *   left=1 (0) <= right=4 (3): 0 <  leftMax 2  -> ans = 0 + 2,  left=2
+     *   left=2 (4) >  right=4 (3): 3 >= rightMax 0 -> rightMax = 3, right=3
+     *   left=2 (4) >  right=3 (1): 1 <  rightMax 3 -> ans = 2 + 2,  right=2
+     *   left=2 (4) <= right=2 (4): 4 >= leftMax 2  -> leftMax = 4,  left=3
+     *   left > right: stop -> ans = 4
+     * TC: O(n), every step moves one pointer
+     * SC: O(1)
      */
     public int trap(int[] height) {
         int n = height.length; 
