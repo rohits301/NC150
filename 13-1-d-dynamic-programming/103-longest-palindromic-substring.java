@@ -2,7 +2,7 @@ class Solution {
     // Brute -> Recursion, Memoization -> Better
     // BETTER
     // recursion + memoization
-    // T: O(n^3); O(n^2) for loop, O(n) for recursion on string
+    // T: O(n^2); each of the n^2 (i, j) states is solved once
     // S: O(n^2); O(n^2) for dp table + O(n) auxilary space for recursion
     public String longestPalindrome(String s) {
         int maxLength = 0;
@@ -135,7 +135,7 @@ class Solution {
 class Solution {
     // OPTIMAL
     // refer Java brains
-    // T: O(n^2), S: O(n)
+    // T: O(n^2), S: O(1)
    /*
      * The "Expand Around Center" approach is based on the idea that for a substring to be palindromic, 
      * the characters at its two ends must be equal, and the substring between them must also be a palindrome.

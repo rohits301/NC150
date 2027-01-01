@@ -15,7 +15,7 @@
  */
 class Solution {
     // Brute Force (Naive)
-    // T: O(height), S: O(n) - space of storing n elements in list
+    // T: O(n), S: O(n) - the full inorder traversal stores all n values
     /*
      * 1. Inorder of BST is sorted. 
      * 2. Hence, the kth element in sorted order is our answer.
@@ -43,7 +43,10 @@ class Solution {
     // count and ans are taken as static variables
     // as Java only support pass by value
     // making static variables, to make the state available to the class.
-    // T: O(height), S: O(height) - auxillary space
+    // T: O(n); `return` only ends the current call, not the whole traversal.
+    //    Callers still move on to their right subtrees, and count > k never matches again.
+    //    e.g. tree [2,1,3], k = 1: return at node 1, then node 2 runs and still visits 3
+    // S: O(height)
     int count = 0;
     int ans = 0;
 
@@ -67,7 +70,8 @@ class Solution {
 }
 
 class Solution {
-    // T: O(n), the traversal still visits the rest of the tree after finding the answer
+    // T: O(n); same reason as above, `return` only exits the current call,
+    //    so the rest of the tree is still visited after finding the answer
     // S: O(h) recursion stack; h = tree height
     /*
      * Using a small holder class to track state in recursion:

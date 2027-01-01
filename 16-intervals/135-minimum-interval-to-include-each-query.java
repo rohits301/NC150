@@ -27,7 +27,7 @@ class Solution {
     // refer NEETCODE
     // T: O(nlogn + qlogq) - sort the intervals and query indices
     // also, offer and poll from heap for n values takes -> n*logn each. Where each operation of offer() and poll() takes O(logn).
-    // S: O(n)
+    // S: O(n + q); heap of intervals + sorted query indices
 
     /*
      * 1) Intuition - if we sort the intervals in asc. order of starting point and

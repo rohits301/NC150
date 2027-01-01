@@ -25,7 +25,7 @@ class Solution {
 class Solution {
     // BETTER
     // T: O(2*n); for frequency maps, 2 iterations
-    // S: O(n); for map
+    // S: O(1); the map holds at most 26 lowercase letters
     /*
      * 1. Create a frequency map for characters in both strings.
      * 2. Increase the frequency of characters in "s" and decrease the frequency of characters in "t".

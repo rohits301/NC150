@@ -1,7 +1,11 @@
 class Solution {
     // refer NEETCODE video solution and Striver video as well
     // BRUTE FORCE
-    // T: O(n^n); at max, every index has "n" options, so n^n options in total
+    // T: O(2^n)
+    //    an index has up to n options, but jumps only go forward, so a path is an increasing
+    //    list of indices: each index in between is either landed on or skipped
+    //    e.g. n = 4: {0,3}, {0,1,3}, {0,2,3}, {0,1,2,3} = 2^(n-2) paths
+    //    (n^n is also an upper bound, but far too loose)
     // S: O(n) - stack space
     public boolean canJump(int[] nums) {
         return dfs(nums, 0);

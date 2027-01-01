@@ -1,8 +1,10 @@
 class Solution {
     // refer STRIVER DP 22.
     // BRUTE FORCE - RECURSION
-    // T: exponential; O(2^amount), worst case: the length of the tree is amount.
-    // S: O(amount); the auxiliary stack space is upto amount.
+    // T: exponential; O(2^(amount + n))
+    //    each call branches into at most 2 (take / notTake), and one path has at most
+    //    `amount` takes (every coin >= 1) and n - 1 skips
+    // S: O(amount + n); auxiliary stack space
     /**
      * 1. DP on subsequences as every stage, we have two choices - take and notTake.
      * 2. Given, the denominations of coins >= 1, and and we can take one coin unlimited times.
@@ -41,7 +43,7 @@ class Solution {
     // refer STRIVER DP 22.
     // BETTER - MEMOIZATION
     // T:O(n*amount);
-    // S: O(n*amount) + O(amount); the auxiliary stack space is upto amount.
+    // S: O(n*amount) + O(n + amount); dp array + auxiliary stack space
     /**
      * 1. Standard memoization.
      * 2. Changing parameters - index, amount

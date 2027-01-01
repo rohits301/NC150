@@ -1,6 +1,6 @@
 class Solution {
     // refer NEETCODE 
-    // T: O(2^n)
+    // T: O(4^n / sqrt(n)); number of valid strings is the Catalan number, each of length 2n
     // S: O(n)
     /*
      * To generate all parantheses - think Recursion

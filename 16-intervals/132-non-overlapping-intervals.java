@@ -1,7 +1,10 @@
 class Solution {
     // BRUTE/BETTER/OPTIMAL
     // T: O(nlogn); nlogn + n
-    // S: O(1);
+    // S: O(n) for the sort
+    //    each interval is an int[] (an object), so Arrays.sort uses TimSort, a stable merge sort:
+    //    T: O(nlogn) worst, O(n) if already sorted; S: up to n/2 temporary references = O(n)
+    //    (primitive arrays like int[] use dual-pivot quicksort instead)
     /**
      * 1. Sort the intervals on end time because by keeping earlier ending interval first,
      * we can maximize the number of intervals we can accomodate without overlapping.
@@ -43,7 +46,7 @@ class Solution {
     // BRUTE/BETTER/OPTIMAL
     // GREEDY
     // T: O(nlogn + n); sorting + iteration
-    // S: O(1);
+    // S: O(n) for the sort (TimSort, as explained above)
     // similar to GFG - [N meetings in one room]
     // ans is just the inverse of the above problem
     public int eraseOverlapIntervals(int[][] intervals) {

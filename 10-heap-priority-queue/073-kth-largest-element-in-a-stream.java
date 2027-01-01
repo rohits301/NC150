@@ -1,7 +1,7 @@
 // refer NEETCODE
 // BRUTE FORCE
-// T: O(m * nlogn); `m` calls made to add method, and nlog n for sorting n length array.
-// S: O(m); O(m) - list space, O(n) - space taken by sorting algorithm.
+// T: O(m * (n+m) log(n+m)); every add() sorts the whole list, which grows to n+m
+// S: O(n + m); list of all values, plus space used by the sort
 /*
  * 1. We copy array elements to array list.
  * 2. In add, we sort array in desc. order and return the kth largest.

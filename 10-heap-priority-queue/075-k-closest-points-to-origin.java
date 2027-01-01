@@ -2,7 +2,10 @@ class Solution {
     // refer NEETCODE
     // BRUTE FORCE
     // T: O(nlogn); sorting
-    // S: O(1); excluding answer array
+    // S: O(n) for the sort, plus O(k) for the result
+    //    each point is an int[] (an object), so Arrays.sort uses TimSort, a stable merge sort:
+    //    T: O(nlogn) worst, O(n) if already sorted; S: up to n/2 temporary references = O(n)
+    //    (primitive arrays like int[] use dual-pivot quicksort instead)
     /*
      * 1. Sort the array based on Euclidean Distance.
      * 2. we don't actually need square root (sqrt). Because, if `v1 < v2`, then `sqrt(v1) < sqrt(v2)`.

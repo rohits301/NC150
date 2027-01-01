@@ -14,7 +14,7 @@
     // refer STRIVER for pre-requisite questions
     // BRUTE/BETTER/OPTIMAL
     // T: O(nlogn + n); sorting + iteration
-    // S: O(1)
+    // S: O(1) besides the sort; Java's sort can use O(n)
     // Similar to GFG - [N meetings in one room]
     public boolean canAttendMeetings(List<Interval> intervals) {
         int n = intervals.size();
@@ -47,7 +47,7 @@ class Solution {
    * 4. Otherwise, return `true` (no overlaps).
    *
    * Time Complexity: O(n log n) -> Sorting dominates
-   * Space Complexity: O(1) -> No extra space used
+   * Space Complexity: O(1) besides the sort; Java's sort can use O(n)
    * OPTIMAL
    */
     public boolean canAttendMeetings(List<Interval> intervals) {

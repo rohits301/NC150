@@ -1,7 +1,10 @@
 class Solution {
     // refer NEETCODE for code
     // BRUTE FORCE - RECURSION (TLE)
-    // T: O(n*n); Exponentail, every index can have max. n jumps possible
+    // T: O(2^n); exponential
+    //    an index has up to n options, but jumps only go forward, so a path is an increasing
+    //    list of indices: each index in between is either landed on or skipped
+    //    e.g. n = 4: {0,3}, {0,1,3}, {0,2,3}, {0,1,2,3} = 2^(n-2) paths
     // S: O(n); stack space
     /**
      * 1. Building on jump game - I recursion.
