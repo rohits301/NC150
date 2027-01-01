@@ -1,23 +1,55 @@
-/**
+/*
  * Twitter System Design - Machine Coding
- * 1. We need to store the list of tweets posted by any user. This can be stored in a list or a hash set. But, we need to make sure the tweets are ordered on the timestamp. So, we insert the latest tweet at the beginning. Hence, we use `LinkedList` and insert at `head` everytime.
- * 2. Every users follows people (followee) and is followed by some people (followers). Hence, we need to store all the users globally. So, a map for faster look-up.
- * 3. The time at which a tweet is posted has to be maintained globally.
- * 4. Hence, we need a User class to model user - `userId`, list of `tweets` and list of `followees` (the people user is following).
- * 5. constructor -> initialize the private members.
- * 6. postTweet() -> if the user doesn't exist yet, create one and post tweet with global timestamp.
- * 7. follow() -> if the `followee` or the `follower` doesn't exist, create them. Then, the `follower` follows the `followee`.
- * 8. unfollow() -> if the `followee` is not present in the `followees list` of the follower -> return as not possible to unfollow. Else, `follower` unfollows the `followee`.
- * 9. getNewsFeed() -> get self tweets (only 10) and get tweets from followees (the people user follows), again, only 10. Add all these to a Priority Queue which is sorted in desc. based on time.
- * Then, select only top 10 and add.
- * Selecting only 10 from self and from followees makes the execution faster.
- *
+ * Design postTweet, follow, unfollow and getNewsFeed (the 10 newest tweet ids posted by the user
+ * and by the people they follow, newest first).
+ * Example: postTweet(1,5), getNewsFeed(1) -> [5], follow(1,2), postTweet(2,6),
+ *          getNewsFeed(1) -> [6,5], unfollow(1,2), getNewsFeed(1) -> [5]
+ * F = number of followees of the user asking for the feed.
  */
 class Twitter {
-    // T: postTweet, follow, unfollow O(1) average
-    //    getNewsFeed O(F log F); F = followees. At most 10 * (F + 1) tweets go into the PQ
-    //    and at most 10 are polled; 10 is a constant
-    // S: O(users + tweets + follow links) overall, O(F) extra for getNewsFeed
+    /*
+     * BETTER - newest 10 tweets per person, merged with a max heap
+     * Intuition: the feed has only 10 tweets, so no one can contribute more than their own 10
+     *   newest. Selecting only 10 from self and from each followee makes the execution faster.
+     * Variables:
+     *   userMap    = map (userId -> User). We need to store all the users globally, and a map
+     *                gives faster look-up.
+     *   globalTime = counter used as the time of each tweet, maintained globally.
+     *   User       = `userId`, list of `tweets` (newest first) and set of `followees` (the people
+     *                user is following). Followers are not stored.
+     * Approach:
+     *   1. We need to store the list of tweets posted by any user. They must stay ordered on the
+     *      timestamp (a hash set keeps no order), so we use `LinkedList` and insert at `head`
+     *      everytime.
+     *   2. constructor -> initialize the private members.
+     *   3. postTweet() -> if the user doesn't exist yet, create one and post tweet with global
+     *      timestamp.
+     *   4. follow() -> if the `followee` or the `follower` doesn't exist, create them. Then, the
+     *      `follower` follows the `followee`. Following yourself is ignored.
+     *   5. unfollow() -> if the `followee` is not present in the `followees list` of the
+     *      follower -> return as not possible to unfollow. Else, `follower` unfollows the
+     *      `followee`.
+     *   6. getNewsFeed() -> get self tweets (only 10) and tweets from followees (only 10 from
+     *      each). Add all these to a Priority Queue, a max heap on time. Then, poll only the top
+     *      10 and add.
+     * Dry run: a tweet is written as (time, tweetId)
+     *   call              globalTime  user 1: tweets, followees   user 2: tweets   result
+     *   postTweet(1,5)    1           [(1,5)], {}                 -
+     *   getNewsFeed(1)    1           pq {(1,5)}                                   [5]
+     *   follow(1,2)       1           [(1,5)], {2}                []
+     *   postTweet(2,6)    2           [(1,5)], {2}                [(2,6)]
+     *   getNewsFeed(1)    2           pq {(2,6),(1,5)}                             [6,5]
+     *   unfollow(1,2)     2           [(1,5)], {}                 [(2,6)]
+     *   getNewsFeed(1)    2           pq {(1,5)}                                   [5]
+     *
+     *   The limit of 10: if user 2 has posted tweets 101 to 112 (in that order) and user 1
+     *   follows only user 2 and has no tweets, the pq gets 112 down to 103 (ten tweets); 102
+     *   and 101 are never added. Feed = [112,111,110,109,108,107,106,105,104,103].
+     * TC: postTweet, follow, unfollow: O(1) on average (HashMap, HashSet, LinkedList.addFirst)
+     *     getNewsFeed: O((F + 1) log(F + 1)). At most 10 * (F + 1) tweets go into the PQ and at
+     *     most 10 are polled, and 10 is a constant. get(i) on a LinkedList is O(i), but i < 10.
+     * SC: O(users + tweets + follow links) overall, O(F) extra for getNewsFeed
+     */
     // Tweet object has time and tweetId
     private class Tweet {
         private int time;
@@ -81,7 +113,7 @@ class Twitter {
 
         // max heap
         PriorityQueue<Tweet> pq = new PriorityQueue<>((a, b) -> b.time - a.time);
-        // top 10 tweets of user and it's followees.
+        // top 10 tweets of user and its followees.
         User user = userMap.get(userId);
 
         // User user is already fetched and known to exist at this point
