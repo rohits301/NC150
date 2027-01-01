@@ -1,8 +1,11 @@
 class Solution {
     // refer STRIVER
     // BRUTE FORCE
-    // T: O(n! * n^2); up to n! placements, n rows tried at each step, isSafe takes O(n)
-    //    plus O(n^2) to copy each solution
+    // T: O(n! * n^2)
+    //    one queen per column and no repeated row, so col 0 has n choices, col 1 at most n-1, ...
+    //    e.g. n = 4: at most 4 * 3 * 2 * 1 = 24 full placements (diagonals prune most of them)
+    //    at each step n rows are tried and isSafe takes O(n); copying a solution is O(n^2)
+    //    4^n is not a valid bound: solutions alone grow like (0.143n)^n, which passes 4^n
     // S: O(n*n);O(n) - recursion stack + O(n*n) - board space + O(n*n) - make copy of string to list
     /*
      * APRROACH - 
@@ -81,8 +84,9 @@ class Solution {
 class Solution {
     // refer STRIVER
     // OPTIMAL - REDUCED THE CHECKS FOR left row, upper and lower diagonal from loops to simple array check by hashing.
-    // T: O(n! * n); up to n! placements, n rows tried at each step, the safety check is O(1)
-    //    plus O(n^2) to copy each solution
+    // T: O(n! * n + S * n^2); S = number of solutions
+    //    same n * (n-1) * ... * 1 placements as above (n = 4: at most 24)
+    //    n rows tried at each step, the safety check is now O(1), each solution copy is O(n^2)
     // S: O(n*n); O(n) - recursion stack + O(n*n) - board space + O(n*n) - make copy of string to list
 
     /*

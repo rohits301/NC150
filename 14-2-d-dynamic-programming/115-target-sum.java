@@ -50,7 +50,9 @@ class Solution {
 
 class Solution {
     // refer NEETCODE - code
-    // T: O(n*sum); sum = total of nums, dp has 2*sum+1 columns
+    // T: O(n*sum) for cached states; sum = total of nums
+    //    sum (not target) sets the table size: 2*sum+1 columns for -sum..sum
+    //    remaining targets outside that range are not cached, so the worst case is O(2^n)
     // S: O(n*sum) + O(n);
     /**
      * 1. Cannot map directly because target can be -ve as well.

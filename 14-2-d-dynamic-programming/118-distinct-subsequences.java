@@ -2,6 +2,8 @@ class Solution {
     // refer STRIVER DP 32.
     // BRUTE FORCE - RECURSION (TLE)
     // T: O(2^n); exponential, n = s.length
+    //    each call makes at most 2 calls and moves one step back in s, so depth <= n
+    //    not 2^(min(n,m)): for s = "aaa...a", t = "a" (m = 1) it still makes about 2n calls
     // S: O(n+m); auxiliary stack space
     /**
      * 1. The brute force approach to achieve is we can compare characters of `t` with that of `s` but we have to do it in different ways. E.g. s = "babgbag", t = "bag".

@@ -1,7 +1,11 @@
 class Solution {
     // refer NEETCODE
     // BRUTE FORCE - RECURSION (TLE)
-    // T: O(m*n * 3^(m*n)); exponential upper bound, a path can cover every cell
+    // T: O(m*n * 3^(m*n)); loose exponential upper bound
+    //    - m*n starting cells
+    //    - each step has at most 3 choices: 4 neighbours minus the smaller one we came from
+    //      (the first step can have 4, a constant factor)
+    //    - a path can't repeat a cell, so it is at most m*n long
     // S: O(m*n); visited array and the stack space
     /**
      * 1. To find the longest increasing path, we need to explore all paths, hence, recursion.
