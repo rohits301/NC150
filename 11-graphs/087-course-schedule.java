@@ -1,28 +1,53 @@
+/*
+ * Course Schedule: there are numCourses courses, and [ai, bi] means bi must be completed
+ * before ai. Can all the courses be finished?
+ * Example: numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]] -> true
+ * V = numCourses, E = prerequisites.length.
+ * `adj.get(x)` lists the courses that need x; `indegree[x]` counts the prerequisites of x that
+ * are not completed yet; `q` holds the courses that can be taken now.
+ */
 class Solution {
-    // refer STRIVER and ChatGPT
-    // T: O(V+E)
-    // S: O(V+E)
-    // BFS Kahn's Algo.
-    // We take edge from bi to ai, because bi must be completed before ai
-    // For e.g. -> numCourses = 4
-    // prerequisites = [[1,0],[2,0],[3,1],[3,2]]
-    // adjacency list ->
+    // refer STRIVER
     /*
-     * 0 -> 1,2 (0 must complete before 1,2)
-     * 1 -> 3
-     * 2 -> 3
-     * 3 -> []
-     * So, indegree[0] = 0, as no incoming edge to 0
-     * indegree[1] = 1
-     * indegree[2] = 1
-     * indegree[3] = 2
-     * Since indegree for 0 is 0, so it can be processed first
-     * hence, we take this course before its neighbors
-     * With topological sort, we get the order of taking these courses
-     * -> 0,1,2,3
+     * OPTIMAL - BFS topological sort (Kahn's algorithm)
+     * Intuition: a course with no pending prerequisite can be taken. Taking it may free other
+     *   courses. Courses on a cycle wait for each other and are never freed.
+     * Approach:
+     *   1. Take an edge from bi to ai, because bi must be completed before ai, and build the
+     *      adjacency list.
+     *   2. Count the indegree of every course.
+     *   3. Queue every course with indegree 0.
+     *   4. Poll a course, count it, and reduce the indegree of each course that depends on it.
+     *      Queue a course when its indegree reaches 0.
+     *   5. All courses can be finished only if the count equals numCourses.
+     *   THIS CAN BE USED FOR CYCLE-DETECTION IN A DIRECTED GRAPH
+     * Dry run: numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]
+     *   adjacency list ->
+     *     0 -> 1,2   (0 must be completed before 1 and 2)
+     *     1 -> 3
+     *     2 -> 3
+     *     3 -> []
+     *   indegree[0] = 0, as there is no incoming edge to 0
+     *   indegree[1] = 1, indegree[2] = 1, indegree[3] = 2
+     *   Since the indegree of 0 is 0, it is processed first, before its neighbors.
+     *
+     *   step      indegree [0,1,2,3]   queue    count
+     *   start     [0,1,1,2]            [0]      0
+     *   poll 0    [0,0,0,2]            [1,2]    1
+     *   poll 1    [0,0,0,1]            [2]      2
+     *   poll 2    [0,0,0,0]            [3]      3
+     *   poll 3    [0,0,0,0]            []       4
+     *   count = 4 = numCourses -> true   (order taken: 0,1,2,3)
+     *
+     *   With a cycle: numCourses = 3, prerequisites = [[1,0],[2,1],[1,2]]
+     *     edges 0->1, 1->2, 2->1
+     *     start     indegree [0,2,1]   queue [0]   count 0
+     *     poll 0    indegree [0,1,1]   queue []    count 1
+     *     count = 1 != 3 -> false, courses 1 and 2 wait for each other
+     * TC: O(V + E), building the graph, then each course is polled once and each edge is used
+     *     once
+     * SC: O(V + E), the adjacency list holds E edges; `indegree` and the queue are O(V)
      */
-
-    // THIS CAN BE USED FOR CYCLE-DETECTION IN Directed Graph
     public boolean canFinish(int numCourses, int[][] prerequisites) {
         // If there are no prerequisites, all courses can be completed
         if (prerequisites.length == 0) {
