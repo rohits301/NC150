@@ -1,3 +1,8 @@
+/*
+ * Reorder List: reorder L0, L1, ..., Ln-1 into L0, Ln-1, L1, Ln-2, ... by moving the nodes.
+ * Example: 1 -> 2 -> 3 -> 4 -> 5  ->  1 -> 5 -> 2 -> 4 -> 3
+ * n = number of nodes (at least 1).
+ */
 /**
  * Definition for singly-linked list.
  * public class ListNode {
@@ -9,23 +14,33 @@
  * }
  */
 class Solution {
-    // BRUTE FORCE
-    // T: O(n), S: O(n)
     /*
+     * BRUTE - put the nodes in a list and pick from both ends
      * Intuition:
-     * The idea is to use a list to store all the nodes of the linked list.
-     * Then we can easily reorder the list by alternating between the front
-     * and back of the list.
-     * Approach: 
-     * 1. Traverse the linked list and store each node in a list.
-     * 2. Initialize two pointers, one at the start of the list and one at the end.
-     * 3. Create a new ListNode to build the reordered list.
-     * 4. While the start pointer is less than or equal to the end pointer:
-     *  a. Set the next of the current node to the node at the start pointer.
-     *  b. Set the next of next of the current node to the node at the end pointer, that is, the next of start to the end pointer. This links start and end nodes.
-     *  c. Since both start and end pointers are set, move current node two steps forward.
-     *  d. Move the start pointer forward and end pointer backward.
-     * 5. Finally, set the next of the current node to null to terminate the list.
+     *   The idea is to use a list to store all the nodes of the linked list.
+     *   Then we can easily reorder the list by alternating between the front
+     *   and back of the list.
+     * Approach:
+     *   1. Traverse the linked list and store each node in a list.
+     *   2. Initialize two pointers, `start` at the beginning of the list and `end` at the end.
+     *   3. Create a new dummy ListNode to build the reordered list; `curr` is its last node.
+     *   4. While `start` is less than or equal to `end`:
+     *      a. Set the next of the current node to the node at `start`.
+     *      b. Set the next of that start node to the node at `end`. This links the start and
+     *         end nodes.
+     *      c. Since both nodes are linked, move the current node two steps forward.
+     *      d. Move `start` forward and `end` backward.
+     *   5. Finally, set the next of the current node to null to terminate the list.
+     * Dry run: head = 1 -> 2 -> 3 -> 4 -> 5
+     *   nodes = [1,2,3,4,5], curr = dummy
+     *   start=0, end=4: dummy -> 1 -> 5            curr = 5
+     *   start=1, end=3: 5 -> 2 -> 4                curr = 4
+     *   start=2, end=2: 4 -> 3, 3 -> 3 (itself)    curr = 3
+     *   start=3 > end=1: stop
+     *   curr.next = null removes the self-loop on 3
+     *   result = 1 -> 5 -> 2 -> 4 -> 3
+     * TC: O(n), one pass to collect the nodes and one to link them
+     * SC: O(n), the list of nodes
      */
     public void reorderList(ListNode head) {
         List<ListNode> nodes = new ArrayList<>();
@@ -50,22 +65,42 @@ class Solution {
 }
 
 class Solution {
-    // OPTIMAL
-    // refer NEETCODE
-    // T: O(n), S: O(1)
     /*
+     * OPTIMAL - find the middle, reverse the second half, merge the two halves
+     * refer NEETCODE
      * Intuition:
-     * The idea is to find the middle of the linked list, reverse the second half,
-     * and then merge the two halves together.
+     *   The idea is to find the middle of the linked list, reverse the second half,
+     *   and then merge the two halves together.
      * Approach:
-     * 1. Use the slow and fast pointer technique to find the middle of the linked list.
-     * 2. Reverse the second half of the linked list.
-     * 3. Merge the two halves together by alternating nodes from the first half and the reversed second half.
-     * Note: 
-     * a) In this approach, we modify the original linked list in place.
-     * Also, we ensure that the second half is always smaller or equal to the first half,
-     * so we don't need to handle the case where the first half is larger.
-     * b) Edge cases: size = 1 and 2 and odd and even size lists.
+     *   1. Use the slow and fast pointer technique to find the middle of the linked list.
+     *   2. Reverse the second half of the linked list.
+     *   3. Merge the two halves together by alternating nodes from the first half and the
+     *      reversed second half.
+     *   Note:
+     *   a) In this approach, we modify the original linked list in place. Since `fast` starts
+     *      at head.next, the second half is never longer than the first half (equal, or one
+     *      node shorter), so the merge only has to run while `second` is not null.
+     *   b) Edge cases: size = 1 and 2, and odd and even size lists.
+     * Dry run (odd size): head = 1 -> 2 -> 3 -> 4 -> 5
+     *   find mid: slow=1, fast=2
+     *             slow=2, fast=4
+     *             slow=3, fast=null -> stop
+     *   split:    first half 1 -> 2 -> 3, second half 4 -> 5
+     *   reverse:  5 -> 4
+     *   merge:    first=1, second=5: 1 -> 5 -> 2
+     *             first=2, second=4: 2 -> 4 -> 3
+     *             first=3, second=null -> stop
+     *   result = 1 -> 5 -> 2 -> 4 -> 3
+     * Dry run (even size): head = 1 -> 2 -> 3 -> 4
+     *   find mid: slow=1, fast=2  ->  slow=2, fast=4, fast.next is null -> stop
+     *   split:    1 -> 2 and 3 -> 4; reverse: 4 -> 3
+     *   merge:    first=1, second=4: 1 -> 4 -> 2
+     *             first=2, second=3: 2 -> 3 -> null
+     *   result = 1 -> 4 -> 2 -> 3
+     *   size 1: the second half is empty, nothing changes.
+     *   size 2: 1 and 2 are split and merged back as 1 -> 2.
+     * TC: O(n), finding the middle, reversing and merging are each one pass
+     * SC: O(1), only pointers
      */
     public void reorderList(ListNode head) {
         ListNode slow = head;
