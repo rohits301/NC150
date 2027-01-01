@@ -96,7 +96,10 @@ class Solution {
      * TC: O(n), two passes
      * SC: O(1), only `left` and `right` besides the answer
      *
-     * Edge cases (why this beats dividing the total product by nums[i]):
+     * Why not take the product of all numbers and divide it by nums[i]?
+     *   When nums[i] is 0, that is a division by zero, so it fails.
+     *   (The problem also asks for a solution without division.)
+     *   Multiplying the left and right products handles zeros with no special case:
      *   one zero:  [-1,1,0,-3,3] -> [0,0,9,0,0], only the zero's index is non-zero
      *   two zeros: [0,4,0]       -> [0,0,0], every product still contains a zero
      */

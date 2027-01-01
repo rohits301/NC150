@@ -118,15 +118,18 @@ class Solution {
      *     row0    5    3    .
      *     row1    6    .    .
      *     row2    .    .    5
-     *   (9 bits are shown; the rightmost is digit 1)
+     *   (9 bits are shown, for digits 987654321: the rightmost is digit 1)
      *   (0,0)=5: bit = 000010000, not on anywhere
      *            rows[0] = cols[0] = squares[0] = 000010000
      *   (0,1)=3: bit = 000000100, not on anywhere
      *            rows[0] = 000010100, cols[1] = 000000100, squares[0] = 000010100
      *   (1,0)=6: bit = 000100000, not on anywhere
      *            rows[1] = 000100000, cols[0] = 000110000, squares[0] = 000110100
-     *   (2,2)=5: bit = 000010000
-     *            rows[2] = 0 and cols[2] = 0, but squares[0] & bit = 000010000 -> on -> false
+     *   (2,2)=5: bit = 000010000, check the three groups this cell belongs to
+     *            rows[2]    = 000000000   row 2 has no earlier digit
+     *            cols[2]    = 000000000   column 2 has no earlier digit (the first 5 is in column 0)
+     *            squares[0] = 000110100   the box already has 3, 5 and 6
+     *            squares[0] & bit = 000010000 -> on -> 5 is repeated in the box -> false
      * TC: O(n^2), each of the 81 cells is read once
      * SC: O(n), three arrays of 9 ints
      */
