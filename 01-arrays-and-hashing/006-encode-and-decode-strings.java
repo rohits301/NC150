@@ -1,27 +1,35 @@
 /*
- * Premium problem
- * Approach Explanation:
- * 
- * encode(List<String> strs):
- * - For each string in the input list, we append its length, a separator "#", and the string itself to a StringBuilder.
- * - This creates a unique representation for each string, allowing us to know exactly where one string ends and the next begins.
- * - Example: ["hello", "world"] becomes "5#hello5#world".
- * - This method ensures that any characters in the string (even "#" or digits) do not interfere with the encoding.
- * 
- * decode(String str):
- * - We iterate through the encoded string, looking for the "#" separator.
- * - The substring before "#" gives us the length of the next string.
- * - We extract that number of characters immediately after "#" as the original string.
- * - We repeat this process until we've decoded all strings.
+ * Encode and Decode Strings: turn a list of strings into one string, and back again.
+ * Premium problem on LeetCode; available on LintCode.
+ * Example: ["hi","a#b"] -> "2#hi3#a#b" -> ["hi","a#b"]
  */
 // From LintCode
 class Solution {
-    // T: O(L + n) for both encode and decode
-    // S: O(L + n) for the encoded string or the decoded list
-    //    n = number of strings, L = total characters in them (without lengths and "#")
-    //    e.g. ["hello", "world"] -> n = 2, L = 10, encoded "5#hello5#world" = 14 chars
-    //    n is counted separately since empty strings still cost: ["", "", ""] -> L = 0, "0#0#0#"
-
+    /*
+     * OPTIMAL - length prefix
+     * Intuition: a separator alone is not enough, because a string may contain the separator.
+     *   If we write the length before each string, we know how many characters belong to it.
+     * Approach:
+     *   encode: for each string, write (length + "#" + string) into `sb`.
+     *   decode: 1. `i` is where a length starts. Move `j` forward to the next "#".
+     *           2. The digits between `i` and `j` give `len`.
+     *           3. Take the `len` characters after "#". A "#" or digit inside them does not matter.
+     *           4. Move `i` and `j` to the start of the next length.
+     * Dry run: strs = ["hi","a#b"]
+     *   encode:
+     *     "hi"  -> sb = "2#hi"
+     *     "a#b" -> sb = "2#hi3#a#b"
+     *   decode:
+     *     index: 0 1 2 3 4 5 6 7 8
+     *     char:  2 # h i 3 # a # b
+     *     i=0, j moves to 1 -> len = 2, take index 2..3 = "hi",  i = j = 4
+     *     i=4, j moves to 5 -> len = 3, take index 6..8 = "a#b", i = j = 9
+     *     j = length of the string -> stop -> ["hi","a#b"]
+     * TC: O(L + n) for encode and for decode; n = number of strings, L = total characters in them.
+     *     Each character is handled once, plus a length and a "#" for each string.
+     *     n counts separately because empty strings still take space: ["",""] -> "0#0#"
+     * SC: O(L + n) for the encoded string or the decoded list
+     */
     public String encode(List<String> strs) {
         StringBuilder sb = new StringBuilder();
 

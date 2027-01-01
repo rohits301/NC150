@@ -1,8 +1,21 @@
+/*
+ * Two Sum: return the indices of the two numbers that add up to target.
+ * Exactly one such pair exists, and the indices may be returned in any order.
+ * Example: nums = [3,2,4], target = 6 -> [1,2]
+ * n = nums.length; `ans` holds the two indices.
+ * The "complement" of a number x is target - x, the partner it needs.
+ */
 class Solution {
-    // BRUTE FORCE
-    // T: O(n^2), S: O(1)
     /*
-     * Try every pair (i, j) and return the one that adds up to target.
+     * BRUTE - try every pair
+     * Intuition: the answer is one of the pairs, so try them all.
+     * Approach: for each i, check every j after it.
+     * Dry run: nums = [3,2,4], target = 6
+     *   i=0, j=1: 3 + 2 = 5, no
+     *   i=0, j=2: 3 + 4 = 7, no
+     *   i=1, j=2: 2 + 4 = 6, yes -> [1,2]
+     * TC: O(n^2), there are about n*n/2 pairs
+     * SC: O(1), only the answer array
      */
     public int[] twoSum(int[] nums, int target) {
         int[] ans = new int[2];
@@ -21,16 +34,20 @@ class Solution {
 }
 
 class Solution {
-    // BETTER - two pass
-    // T: O(n), S: O(n)
     /*
-     * Example: nums = [2,7,11,15], target = 9  ->  [0,1]
-     *
+     * BETTER - HashMap, two passes
+     * Intuition: for each number we know which partner it needs.
+     *   A map finds that partner in O(1) time on average.
      * Approach:
-     * - For each number x, the partner we need is `target - x` (the complement).
-     * - `map` stores value -> index, so a partner is found in O(1).
-     * - Pass 1 fills the map. Pass 2 looks up each complement.
-     * - `map.get(complement) != i` stops us from using the same element twice.
+     *   1. `map` stores value -> index. The first pass fills it.
+     *   2. The second pass looks up the complement of each number.
+     *   3. `map.get(complement) != i` stops us from using the same index twice.
+     * Dry run: nums = [3,2,4], target = 6
+     *   pass 1: map (value -> index) = {3:0, 2:1, 4:2}
+     *   pass 2: i=0: number 3 needs 3, found at index 0, which is i itself -> skip
+     *           i=1: number 2 needs 4, found at index 2 -> [1,2]
+     * TC: O(n) average, two passes with O(1) map operations
+     * SC: O(n), the map can hold all n values
      */
     public int[] twoSum(int[] nums, int target) {
         int[] ans = new int[2];
@@ -52,20 +69,19 @@ class Solution {
 }
 
 class Solution {
-    // OPTIMAL - one pass
-    // T: O(n), S: O(n)
     /*
-     * Example: nums = [3,2,4], target = 6  ->  [1,2] (either order is accepted)
-     *
+     * OPTIMAL - HashMap, one pass
+     * Intuition: when we reach the second number of the pair, the first one has already been seen.
      * Approach:
-     * - `map` stores value -> index of only the numbers already visited.
-     * - At index i, check if `target - nums[i]` was seen. If yes, that is the pair.
-     * - If not, store nums[i] so that a later number can find it.
-     * - We look up before we store, so an element never pairs with itself.
-     *
-     * Dry run: i=0, need 3, map {} -> store 3
-     *          i=1, need 4, map {3} -> store 2
-     *          i=2, need 2, found at index 1 -> done
+     *   1. `map` stores value -> index, only for the numbers already visited.
+     *   2. At index i, if the complement is in `map`, we have the pair.
+     *   3. Else store nums[i]. We look up before storing, so the same index is never used twice.
+     * Dry run: nums = [3,2,4], target = 6, map (value -> index)
+     *   i=0: number 3 needs 3, map = {}         -> not found, store it
+     *   i=1: number 2 needs 4, map = {3:0}      -> not found, store it
+     *   i=2: number 4 needs 2, map = {3:0, 2:1} -> found at index 1 -> [2,1]
+     * TC: O(n) average, one pass with O(1) map operations
+     * SC: O(n), the map can hold up to n values
      */
     public int[] twoSum(int[] nums, int target) {
         int[] ans = new int[2];

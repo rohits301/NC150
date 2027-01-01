@@ -1,9 +1,21 @@
+/*
+ * Product of Array Except Self: answer[i] = product of all numbers except nums[i].
+ * Example: nums = [1,2,3,4] -> [24,12,8,6]
+ * n = nums.length (at least 2). The returned array is not counted in SC.
+ */
+// refer NEETCODE - all approaches
 class Solution {
-    // refer NEETCODE - all approaches
-    // BRUTE FORCE - TLE
-    // T: O(n^2), S: O(1)
     /*
-     * For each index i, multiply every element except nums[i].
+     * BRUTE - multiply all others (TLE)
+     * Intuition: do exactly what the question says, for every index.
+     * Approach: for each i, multiply every nums[j] with j != i into `product`.
+     * Dry run: nums = [1,2,3,4]
+     *   i=0: 2 * 3 * 4 = 24
+     *   i=1: 1 * 3 * 4 = 12
+     *   i=2: 1 * 2 * 4 = 8
+     *   i=3: 1 * 2 * 3 = 6    -> [24,12,8,6]
+     * TC: O(n^2), for each of the n indices we go through all n numbers
+     * SC: O(1)
      */
     public int[] productExceptSelf(int[] nums) {
         int n = nums.length;
@@ -24,17 +36,19 @@ class Solution {
 }
 
 class Solution {
-    // BETTER
-    // T: O(n), S: O(n)
     /*
-     * Example: nums = [1,2,3,4]  ->  [24,12,8,6]
-     *
+     * BETTER - left and right product arrays
+     * Intuition: answer[i] = (product of everything left of i) * (product of everything right of i).
      * Approach:
-     * - answer[i] = (product of everything left of i) * (product of everything right of i).
-     * - `lp[i]` stores the left product:  [1, 1, 2, 6]
-     * - `rp[i]` stores the right product: [24, 12, 4, 1]
-     * - lp[0] and rp[n-1] are 1, since there is nothing on that side.
-     * - Multiply them position by position. No division needed.
+     *   1. `lp[i]` = product of the numbers before i, `rp[i]` = product of the numbers after i.
+     *   2. lp[0] and rp[n-1] are 1, as there is nothing on that side.
+     *   3. Multiply them position by position. No division is needed.
+     * Dry run: nums = [1,2,3,4]
+     *   lp, left to right: [1, 1*1, 1*2, 2*3]  = [1,1,2,6]
+     *   rp, right to left: [12*2, 4*3, 1*4, 1] = [24,12,4,1]
+     *   answer = [1*24, 1*12, 2*4, 6*1]        = [24,12,8,6]
+     * TC: O(n), three separate passes
+     * SC: O(n) for `lp` and `rp`
      */
     public int[] productExceptSelf(int[] nums) {
 
@@ -63,21 +77,31 @@ class Solution {
 }
 
 class Solution {
-    // OPTIMAL
-    // T: O(n), S: O(1) extra space (answer array is not counted)
     /*
-     * Example: nums = [1,2,3,4]  ->  [24,12,8,6]
-     *
+     * OPTIMAL - running products
+     * Intuition: same idea as BETTER, but keep each side's product in one variable and
+     *   build the result directly in `answer`.
      * Approach:
-     * - Same idea as above, without the two extra arrays.
-     * - Pass 1 (left to right): `left` is the running product before i; write it to answer[i].
-     *   answer = [1, 1, 2, 6]
-     * - Pass 2 (right to left): `right` is the running product after i; multiply it in.
-     *   answer = [24, 12, 8, 6]
+     *   1. Left to right: `left` = product of the numbers before i. Write it to answer[i].
+     *   2. Right to left: `right` = product of the numbers after i. Multiply it into answer[i].
+     * Dry run: nums = [1,2,3,4]
+     *   left to right:
+     *     i=1: left = 1, answer[1] = 1
+     *     i=2: left = 2, answer[2] = 2
+     *     i=3: left = 6, answer[3] = 6     answer = [1,1,2,6]
+     *   right to left:
+     *     i=2: right = 4,  answer[2] = 2 * 4  = 8
+     *     i=1: right = 12, answer[1] = 1 * 12 = 12
+     *     i=0: right = 24, answer[0] = 1 * 24 = 24    answer = [24,12,8,6]
+     * TC: O(n), two passes
+     * SC: O(1), only `left` and `right` besides the answer
      *
-     * Edge cases (why this beats dividing the total product by nums[i]):
-     * - One zero:  [-1,1,0,-3,3] -> [0,0,9,0,0], only the zero's index is non-zero.
-     * - Two zeros: [0,4,0]       -> [0,0,0], every product still contains a zero.
+     * Why not take the product of all numbers and divide it by nums[i]?
+     *   When nums[i] is 0, that is a division by zero, so it fails.
+     *   (The problem also asks for a solution without division.)
+     *   Multiplying the left and right products handles zeros with no special case:
+     *   one zero:  [-1,1,0,-3,3] -> [0,0,9,0,0], only the zero's index is non-zero
+     *   two zeros: [0,4,0]       -> [0,0,0], every product still contains a zero
      */
     public int[] productExceptSelf(int[] nums) {
 

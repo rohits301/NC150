@@ -1,19 +1,26 @@
+/*
+ * Group Anagrams: put strings that are anagrams of each other into the same list.
+ * Example: ["eat","tea","tan","ate","nat","bat"] -> [[eat,tea,ate], [tan,nat], [bat]]
+ * `map` stores key -> strings with that key. Anagrams must produce the same key.
+ * Strings contain only lowercase English letters.
+ */
+// refer NEETCODE
 class Solution {
-    // BRTUE/BETTER
-    // refer NEETCODE
-    // T: O(n * m log m), n = strs.length, m = avg. length of strs[i]
-    // S : O(m * n)
-    /**
-     * Approach 1: Sorting
-     * 1. The basic approach to determine anagram is to compare the sorted order of two strings.
-     * 2. If it matches -> anagrams, else -> no.
-     * 3. Similarly, here, we sort every string. 
-     * 4. Since, the sorted string is unique, hence, it can be used as a key in Hashmap.
-     * 5. We need a map to store anagrams corresponding to each string.
-     * 6. So, we construct a `Hashmap(String, List<String>)` with sorted string as key and add the current string into the ArrayList.
-     * Eg. str = "nat", keyStr = "ant", (key, value) -> ("ant", ["nat"])
-     * 7. In the end, construct arraylist from map values as `map.values()`. This returns us the arraylist of anagrams.
-     * NOTE: `putIfAbsent()` -> Puts the key-value pair into the map only if the key is not already present or is present but mapped to null.
+    /*
+     * BETTER - sorted string as key
+     * Intuition: anagrams look the same once their letters are sorted.
+     * Approach: sort each string, use the result as its key, and add the string to that group.
+     * Dry run: strs = ["eat","tea","tan","ate","nat","bat"]
+     *   "eat" -> key "aet": {aet:[eat]}
+     *   "tea" -> key "aet": {aet:[eat,tea]}
+     *   "tan" -> key "ant": {aet:[eat,tea], ant:[tan]}
+     *   "ate" -> key "aet": {aet:[eat,tea,ate], ant:[tan]}
+     *   "nat" -> key "ant": {aet:[eat,tea,ate], ant:[tan,nat]}
+     *   "bat" -> key "abt": {aet:[eat,tea,ate], ant:[tan,nat], abt:[bat]}
+     *   answer = the three lists in the map (their order does not matter)
+     * TC: O(n * m log m); n = number of strings, m = length of the longest one.
+     *     Each of the n strings is sorted, which costs O(m log m).
+     * SC: O(n * m), the map keeps up to n keys and all n strings, each of length up to m
      */
     public List<List<String>> groupAnagrams(String[] strs) {
         HashMap<String, List<String>> map = new HashMap<>();
@@ -34,21 +41,26 @@ class Solution {
 }
 
 class Solution {
-    // OPTIMAL
-    // T: O(n * m), n = strs.length, m = avg. length of strs[i] 
-    // S : O(n * m), since all strings are stored in map, so `n` strings of `m` length 
-    /**
-     * Detailed complexity analysis -> 
-     * T: O(N * M) where N = number of strings, M = max length of a string
-     * K = 26 (alphabet size)
-     * Inner loop: O(M) for counting + O(K) for key building + O(K) for map operations = O(M+K)
-     * Total: O(N * (M+K)) = O(N*M) since K is constant.
-     * S: O(N * M + N * K) = O(N*M) - For storing the result lists (N*M chars) and map keys (N*K max)
-     */
-    /**
-     * Approach 2: Frequency Array
-     * SAME APPROACH AS ABOVE
-     * ONLY CHANGE: instead of sorting, use frequency array of size=26.
+    /*
+     * OPTIMAL - letter counts as key
+     * Intuition: anagrams have the same count of every letter, so we don't need to sort.
+     * Approach:
+     *   1. `frequencyArr[0..25]` counts the letters a..z of one string.
+     *   2. Turn the 26 counts into a String and use it as the key.
+     *   3. Add the string to the group for that key.
+     * Dry run: strs = ["eat","tea","tan","ate","nat","bat"]
+     *   (a key is written here as the non-zero counts; the real key has all 26)
+     *   "eat" -> a1 e1 t1: new group [eat]
+     *   "tea" -> a1 e1 t1: [eat,tea]
+     *   "tan" -> a1 n1 t1: new group [tan]
+     *   "ate" -> a1 e1 t1: [eat,tea,ate]
+     *   "nat" -> a1 n1 t1: [tan,nat]
+     *   "bat" -> a1 b1 t1: new group [bat]
+     * TC: O(n * m); n = number of strings, m = length of the longest one.
+     *     Per string: O(m) to count + O(26) to build and hash the key = O(m + 26).
+     *     For n strings that is O(n * (m + 26)), and 26 is a constant.
+     * SC: O(n * m). The lists hold n strings of length up to m, and there are up to n keys of
+     *     26 chars each: O(n * m + n * 26), and again 26 is a constant.
      */
     public List<List<String>> groupAnagrams(String[] strs) {
         if(strs == null || strs.length == 0){

@@ -1,12 +1,21 @@
+/*
+ * Top K Frequent Elements: return the k values that appear most often, in any order.
+ * Example: nums = [1,1,1,2,2,3], k = 2 -> [1,2]
+ * Every approach first builds the frequency map `map`: value -> number of times it appears.
+ */
 class Solution {
-    // BRUTE FORCE
-    // T: O(k*n), S: O(n)
     /*
-     * Approach and Intuition:
-     * 1. Use a HashMap to count the frequency of each element in the array.
-     * 2. Iterate over the HashMap 'K' times to find the top K elements.
-     * 3. After each iteration, remove the maximum frequency element from the HashMap.
-     * 4. This way, in the subsequent iterations, we can find the next maximum frequency element.
+     * BRUTE - repeated maximum
+     * Intuition: find the most frequent value, take it out, and repeat this k times.
+     * Approach: each round scans `map` for the largest count (`maxVal`) and its value (`maxKey`).
+     * Dry run: nums = [1,1,1,2,2,3], k = 2
+     *   map = {1:3, 2:2, 3:1}
+     *   round 1: largest count is 3 (value 1) -> ans[0] = 1, map = {2:2, 3:1}
+     *   round 2: largest count is 2 (value 2) -> ans[1] = 2, map = {3:1}
+     *   answer = [1,2]
+     * TC: O(n + k * u); n = nums.length, u = number of distinct values.
+     *     O(n) to build the map, then each of the k rounds scans up to u entries.
+     * SC: O(u + k), u entries in the map and k values in the answer
      */
     public int[] topKFrequent(int[] nums, int k) {
         HashMap<Integer, Integer> map = new HashMap<>();
@@ -34,10 +43,18 @@ class Solution {
 }
 
 class Solution {
-    // BETTER
-    // HARD TO REMEMBER AND A BIT UNUSUAL
-    // IGNORE
-    // T: O(n logn), S: O(n)
+    /*
+     * BETTER - sort by count (not a priority for interview revision)
+     * Intuition: once the values are sorted by count, the first k are the answer.
+     * Approach: copy the map entries to `entryList`, sort by count (highest first), take k.
+     * Dry run: nums = [1,1,1,2,2,3], k = 2
+     *   map = {1:3, 2:2, 3:1}
+     *   entryList sorted = [(1,3), (2,2), (3,1)]   as (value, count)
+     *   take the first 2 values -> [1,2]
+     * TC: O(n + u log u); n = nums.length, u = number of distinct values.
+     *     O(n) to build the map, O(u log u) to sort its u entries.
+     * SC: O(u + k), u entries in the map and list, k values in the answer
+     */
     public int[] topKFrequent(int[] nums, int k) {
         int[] ans = new int[k];
 
@@ -62,51 +79,35 @@ class Solution {
 
 class Solution {
     // refer Aditya Verma
-    // BETTER
-    // T: O(n * log k), S: O(n + k)
-    /**
-     * Approach: Min Heap (Priority Queue)
-     * 
-     * 1. Build a frequency map  
-     *    - Example:  
-     *      Input: [10, 20, 20, 20, 20, 20, 30, 30, 10, 20, 30]  
-     *      Frequency Map: {10 -> 2, 20 -> 6, 30 -> 3}  
+    /*
+     * BETTER - min heap of size k
+     * Intuition: keep only the k most frequent values seen so far. When there is one too many,
+     *   remove the least frequent one, which a min heap keeps on top.
+     * Approach:
+     *   1. `minHeap` holds values, ordered by their count, lowest on top.
+     *   2. Add each distinct value. If the size goes above k, remove the top.
+     *   3. The k values left are the answer.
+     * Dry run: nums = [1,1,1,2,2,3], k = 2
+     *   map = {1:3, 2:2, 3:1}
+     *   (the heap is written as value(count), least frequent first, i.e. the next one to be removed)
+     *   add 1 -> [1(3)]
+     *   add 2 -> [2(2), 1(3)]
+     *   add 3 -> [3(1), 2(2), 1(3)], size is 3 > k, remove 3(1) -> [2(2), 1(3)]
+     *   take them out one by one -> res = [2,1]
+     * TC: O(n + u log k); n = nums.length, u = number of distinct values.
+     *     - building the map: O(n)
+     *     - u values go into the heap, each add or remove costs O(log k): O(u log k)
+     *     - taking out the k answers: O(k log k), which is within O(u log k) since k <= u
+     * SC: O(u + k)
+     *     - map: O(u)
+     *     - heap: O(k)
+     *     - answer array: O(k)
      *
-     * 2. Use a Min Heap (PriorityQueue) to store the top K elements  
-     *    - The heap stores numbers sorted by their frequency in ascending order.  
-     *    - The heap only keeps k elements, removing the least frequent ones as new elements are added.  
-     *    - Example:  
-     *      - Insert 10 (freq: 2) → heap: [10]  
-     *      - Insert 20 (freq: 6) → heap: [10, 20]  
-     *      - Insert 30 (freq: 3) → heap: [10, 30] (removes 10, since freq 2 < freq 3)  
-     *
-     * 3. Extract the top K elements from the heap  
-     *    - Since the heap stores only k elements, the top K frequent numbers are extracted.  
-     *
-     * Time Complexity Analysis:  
-     * - Building frequency map → O(n), where n is the number of elements in nums.  
-     * - Adding elements to Min Heap → O(n log k):  
-     *   - Each insertion in a heap takes O(log k).  
-     *   - Since we insert n elements into the heap (removing when size > k), it results in O(n log k).  
-     * - Extracting elements from the heap → O(k log k):  
-     *   - Extracting k elements takes O(k log k).  
-     * - Overall Complexity → O(n log k).  
-     *
-     * Space Complexity Analysis:  
-     * - HashMap stores frequencies → O(n).  
-     * - Min Heap stores k elements → O(k).  
-     * - Output array stores k elements → O(k).  
-     * - Overall Complexity → O(n + k).  
-     * 
-     * offer(E e) vs add(E e)
-     * - Use offer() as it doesn't throw an exception and instead returns false when the queue is full.
-     * - add() throws an IllegalStateException if the queue has a capacity limit and is full.
-     *
-     * poll() vs remove()
-     * - Use poll() as it doesn't throw an exception when the queue is empty. It returns null instead.
-     * - remove() throws a NoSuchElementException if the queue is empty.
+     * offer() vs add(): on a queue with a size limit that is full, offer() returns false and add()
+     *   throws IllegalStateException. PriorityQueue has no size limit, so here both behave the same.
+     * poll() vs remove(): on an empty queue, poll() returns null and remove() throws
+     *   NoSuchElementException.
      */
-
     public int[] topKFrequent(int[] nums, int k) {
         Map<Integer, Integer> map = new HashMap<>();
 
@@ -137,27 +138,27 @@ class Solution {
 }
 
 class Solution {
-    // OPTIMAL
-    // REFER NEETCODE
-    // T: O(n), S: O(n)
-    // Bucket Sort
-    /**
-     * APPROACH:
-     * 
-     * 1. Use a HashMap to count the frequency of each element:
-     *    - Example:
-     *      Input: [10,20,20,20,20,20,30,30,10,20,30]
-     *      Frequency Map: {10 -> 2, 20 -> 6, 30 -> 3}
-     * 
-     * 2. Use a frequency bucket (Array of Lists) to store numbers with the same frequency:
-     *    - Create an array `freq` where `freq[i]` holds a list of numbers that appear exactly `i` times.
-     *    - The maximum possible frequency of any element is `nums.length`, so `freq` has `nums.length + 1` buckets.
-     *    - Example after processing:
-     *      `freq[2] -> {10}, freq[3] -> {30}, freq[6] -> {20}`
-     * 
-     * 3. Collect the top K frequent elements:
-     *    - Iterate from the highest possible frequency (`nums.length`) down to `1`.
-     *    - Extract elements from `freq[i]` and add them to the result array until `k` elements are collected.
+    // refer NEETCODE
+    /*
+     * OPTIMAL - bucket sort
+     * Intuition: no value can appear more than n times, so we can use the count as an array index
+     *   and get the values ordered by count without sorting.
+     * Approach:
+     *   1. `freq[i]` is the list of values that appear exactly i times (indices 0..n).
+     *   2. Go from the highest index down and copy values into `res` until it has k of them.
+     *      `idx` is the next free position in `res`.
+     * Dry run: nums = [1,1,1,2,2,3], k = 2, n = 6
+     *   map = {1:3, 2:2, 3:1}
+     *   put each value in the bucket of its count:
+     *     index:   0    1    2    3    4    5    6
+     *     bucket:  []  [3]  [2]  [1]  []   []   []
+     *   read from the right:
+     *     i=6, 5, 4: empty, idx = 0
+     *     i=3: value 1 -> res[0] = 1, idx = 1
+     *     i=2: value 2 -> res[1] = 2, idx = 2 = k -> return [1,2]
+     * TC: O(n); n = nums.length. Building the map, filling the buckets and reading the n + 1
+     *     buckets are each at most O(n).
+     * SC: O(n), for the map, the n + 1 buckets and the values in them
      */
     public int[] topKFrequent(int[] nums, int k) {
         Map<Integer, Integer> map = new HashMap<>();
